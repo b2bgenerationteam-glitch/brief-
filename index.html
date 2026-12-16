@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Project Brief — Onboarding nuovo sito web</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F5F3EE; --surface:#FFFFFF; --ink:#17160F; --ink-2:#4A4840; --muted:#8C897E;
+  --line:#E3E0D7; --line-2:#D2CEC2; --accent:#24443A; --accent-2:#E3EDE7; --accent-ink:#F5F3EE;
+  --warn:#A3402A; --radius:14px; --radius-sm:10px;
+  --ease:cubic-bezier(.2,.7,.2,1);
+  --serif:"Instrument Serif", Georgia, serif; --sans:"Geist", system-ui, -apple-system, sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:var(--sans);background:var(--bg);color:var(--ink);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0}
+a{color:var(--accent)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* ---------- Layout ---------- */
+.app{display:grid;grid-template-columns:300px 1fr;min-height:100vh}
+.rail{position:sticky;top:0;height:100vh;padding:36px 28px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:28px;background:var(--bg)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:500;letter-spacing:-.01em}
+.brand-mark{width:30px;height:30px;border-radius:9px;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-family:var(--serif);font-size:19px;font-style:italic}
+.brand small{display:block;color:var(--muted);font-size:12px;font-weight:400}
+.steps{list-style:none;display:flex;flex-direction:column;gap:2px;overflow:auto;margin:0 -8px;padding:0 8px}
+.steps button{width:100%;display:flex;align-items:center;gap:12px;padding:9px 10px;border-radius:10px;text-align:left;font-size:14px;color:var(--ink-2);transition:background .2s}
+.steps button:hover{background:rgba(0,0,0,.035)}
+.steps button[aria-current="step"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 0 var(--line),0 0 0 1px var(--line)}
+.steps .n{width:24px;height:24px;border-radius:50%;border:1px solid var(--line-2);display:grid;place-items:center;font-size:11.5px;flex:none;color:var(--muted);transition:all .25s}
+.steps button[aria-current="step"] .n{border-color:var(--ink);color:var(--ink)}
+.steps .done .n{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.rail-foot{margin-top:auto;font-size:12.5px;color:var(--muted);display:flex;flex-direction:column;gap:6px}
+.save-dot{display:inline-flex;align-items:center;gap:7px}
+.save-dot::before{content:"";width:7px;height:7px;border-radius:50%;background:#7FA88F}
+
+.main{min-width:0;display:flex;flex-direction:column}
+.topbar{position:sticky;top:0;z-index:5;background:rgba(245,243,238,.86);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid transparent}
+.topbar-in{max-width:780px;margin:0 auto;padding:18px 32px 0;display:flex;align-items:center;justify-content:space-between;font-size:13px;color:var(--muted)}
+.mobile-brand{display:none}
+.progress{max-width:780px;margin:12px auto 0;padding:0 32px}
+.bar{height:3px;background:var(--line);border-radius:3px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--accent);border-radius:3px;transition:width .6s var(--ease)}
+.stage{flex:1;max-width:780px;width:100%;margin:0 auto;padding:40px 32px 140px}
+
+/* ---------- Step ---------- */
+.step{animation:in .55s var(--ease) both}
+.step.out{animation:out .22s ease both}
+@keyframes in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes out{to{opacity:0;transform:translateY(-8px)}}
+.eyebrow{font-size:12.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);display:flex;gap:10px;align-items:center}
+.eyebrow b{font-weight:500;color:var(--accent)}
+h1.title{font-family:var(--serif);font-weight:400;font-size:clamp(36px,5vw,52px);line-height:1.04;letter-spacing:-.015em;margin:14px 0 14px}
+h1.title em{font-style:italic;color:var(--accent)}
+.lede{color:var(--ink-2);font-size:17px;max-width:58ch}
+.fields{margin-top:40px;display:flex;flex-direction:column;gap:30px}
+.group-title{font-family:var(--serif);font-size:25px;font-weight:400;padding-top:18px;border-top:1px solid var(--line);margin-top:6px}
+.group-title small{display:block;font-family:var(--sans);font-size:14px;color:var(--muted);margin-top:4px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:18px 18px}
+.field{display:flex;flex-direction:column;gap:8px;min-width:0}
+.field.span{grid-column:1/-1}
+.label{font-weight:500;font-size:15px;letter-spacing:-.005em}
+.label .req{color:var(--accent);margin-left:3px}
+.label .opt{color:var(--muted);font-weight:400;font-size:13px;margin-left:6px}
+.hint{font-size:13.5px;color:var(--muted);margin-top:-3px}
+.input,.textarea,.select{width:100%;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-sm);padding:13px 15px;outline:none;transition:border-color .2s,box-shadow .2s;font-size:16px}
+.textarea{min-height:112px;resize:vertical;line-height:1.5}
+.input:hover,.textarea:hover{border-color:var(--line-2)}
+.input:focus,.textarea:focus,.select:focus{border-color:var(--ink);box-shadow:0 0 0 4px rgba(36,68,58,.09)}
+.input::placeholder,.textarea::placeholder{color:#B3AFA4}
+.invalid .input,.invalid .textarea,.invalid .chips,.invalid .cards{border-color:var(--warn)!important}
+.err{font-size:13px;color:var(--warn);display:none}
+.invalid .err{display:block}
+
+/* chips */
+.chips{display:flex;flex-wrap:wrap;gap:8px;border-radius:12px;border:1px solid transparent}
+.chip{display:inline-flex;align-items:center;gap:8px;padding:9px 15px;border-radius:999px;border:1px solid var(--line-2);background:var(--surface);font-size:14.5px;transition:all .18s var(--ease);user-select:none}
+.chip:hover{border-color:var(--ink-2)}
+.chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.chip .tick{width:14px;height:14px;display:none}
+.chip[aria-pressed="true"] .tick{display:block}
+
+/* cards */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(178px,1fr));gap:10px;border-radius:14px;border:1px solid transparent}
+.card{position:relative;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px 16px 15px;display:flex;flex-direction:column;gap:12px;transition:transform .2s var(--ease),border-color .2s,box-shadow .2s;min-height:112px}
+.card:hover{border-color:var(--line-2);transform:translateY(-2px);box-shadow:0 8px 24px -14px rgba(23,22,15,.25)}
+.card .ic{width:36px;height:36px;border-radius:10px;background:var(--bg);display:grid;place-items:center;color:var(--ink-2);transition:all .2s}
+.card .ic svg{width:19px;height:19px}
+.card .t{font-size:14.5px;font-weight:500;line-height:1.3}
+.card .d{font-size:12.5px;color:var(--muted);line-height:1.4;margin-top:-6px}
+.card .check{position:absolute;top:12px;right:12px;width:20px;height:20px;border-radius:50%;border:1px solid var(--line-2);display:grid;place-items:center;transition:all .2s}
+.card .check svg{width:12px;height:12px;opacity:0;color:var(--accent-ink)}
+.card[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.card[aria-pressed="true"] .ic{background:var(--accent-2);color:var(--accent)}
+.card[aria-pressed="true"] .check{background:var(--accent);border-color:var(--accent)}
+.card[aria-pressed="true"] .check svg{opacity:1}
+
+/* style cards with thumbnails */
+.styles{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+.styles .card{padding:8px 8px 14px;gap:10px}
+.styles .card .t,.styles .card .d{padding:0 8px}
+.styles .card .check{top:16px;right:16px;background:rgba(255,255,255,.85)}
+.thumb{height:118px;border-radius:9px;overflow:hidden;position:relative;padding:12px;display:flex;flex-direction:column;gap:6px;background:var(--tb);color:var(--tf)}
+.thumb .nav{display:flex;justify-content:space-between;align-items:center;font-size:7px;opacity:.75}
+.thumb .nav span{display:flex;gap:5px}
+.thumb .nav i{display:block;width:12px;height:2px;background:currentColor;opacity:.5}
+.thumb .h{font-family:var(--tff);font-size:var(--ts,17px);line-height:1;margin-top:auto;letter-spacing:var(--tls,0);text-transform:var(--ttt,none);font-weight:var(--tw,400);font-style:var(--tst,normal)}
+.thumb .l{height:3px;width:70%;background:currentColor;opacity:.18;border-radius:2px}
+.thumb .b{align-self:flex-start;font-size:7px;padding:4px 8px;background:var(--ta);color:var(--tbt,#fff);border-radius:var(--tr,3px);margin-top:2px;letter-spacing:.06em}
+
+/* yes/no matrix */
+.matrix{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);overflow:hidden}
+.mrow{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 16px;border-top:1px solid var(--line);flex-wrap:wrap}
+.mrow:first-child{border-top:0}
+.mrow .q{font-size:15px}
+.seg{display:inline-flex;background:var(--bg);border-radius:999px;padding:3px;gap:2px}
+.seg button{padding:6px 13px;border-radius:999px;font-size:13px;color:var(--ink-2);transition:all .18s}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+
+/* scale */
+.scale{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.scale .card{min-height:0;align-items:flex-start}
+.scale .card .lv{font-family:var(--serif);font-size:26px;line-height:1;color:var(--accent)}
+
+/* colors */
+.swatches{display:flex;gap:10px;flex-wrap:wrap}
+.sw{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:5px 12px 5px 5px;font-size:13px;font-variant-numeric:tabular-nums}
+.sw input[type=color]{width:28px;height:28px;border:0;border-radius:50%;padding:0;background:none;cursor:pointer}
+.sw input[type=color]::-webkit-color-swatch-wrapper{padding:0}
+.sw input[type=color]::-webkit-color-swatch{border:1px solid rgba(0,0,0,.1);border-radius:50%}
+.sw input[type=color]::-moz-color-swatch{border:1px solid rgba(0,0,0,.1);border-radius:50%}
+.sw .x{color:var(--muted);font-size:16px;line-height:1;padding:0 2px}
+.addbtn{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border:1px dashed var(--line-2);border-radius:999px;font-size:13.5px;color:var(--ink-2)}
+.addbtn:hover{border-color:var(--ink-2);color:var(--ink)}
+
+/* repeater */
+.rep{display:flex;flex-direction:column;gap:10px}
+.rep-item{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px;display:grid;grid-template-columns:1fr auto;gap:10px;animation:in .35s var(--ease)}
+.rep-item .input,.rep-item .textarea{background:var(--bg);border-color:transparent}
+.rep-item .textarea{min-height:64px}
+.rep-item .rm{align-self:start;color:var(--muted);padding:10px 6px;font-size:13px}
+.rep-item .rm:hover{color:var(--warn)}
+.rep-fields{display:flex;flex-direction:column;gap:8px}
+
+/* details per section */
+.details{display:flex;flex-direction:column;gap:10px}
+.detail{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;animation:in .35s var(--ease)}
+.detail .dh{font-size:14px;font-weight:500;margin-bottom:8px;display:flex;align-items:center;gap:8px}
+.detail .dh::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--accent)}
+.detail .textarea{min-height:70px;background:var(--bg);border-color:transparent}
+.empty-note{font-size:14px;color:var(--muted);padding:14px 16px;border:1px dashed var(--line-2);border-radius:var(--radius)}
+
+.note{display:flex;gap:12px;padding:14px 16px;border-radius:var(--radius);background:var(--accent-2);color:var(--accent);font-size:14px;line-height:1.5}
+.note svg{flex:none;width:18px;height:18px;margin-top:2px}
+
+.consent{display:flex;gap:12px;align-items:flex-start;font-size:14.5px;cursor:pointer;padding:16px;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface)}
+.consent input{width:18px;height:18px;margin-top:3px;accent-color:var(--accent);flex:none}
+
+/* ---------- Footer nav ---------- */
+.nav{position:fixed;left:300px;right:0;bottom:0;z-index:6;background:linear-gradient(to top,var(--bg) 62%,rgba(245,243,238,0));padding:28px 0 22px}
+.nav-in{max-width:780px;margin:0 auto;padding:0 32px;display:flex;align-items:center;gap:12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;height:50px;padding:0 24px;border-radius:999px;font-weight:500;font-size:15px;transition:transform .15s,background .2s,opacity .2s}
+.btn:active{transform:scale(.98)}
+.btn svg{width:17px;height:17px}
+.btn-primary{background:var(--ink);color:var(--bg);margin-left:auto}
+.btn-primary:hover{background:#000}
+.btn-ghost{color:var(--ink-2);padding:0 16px}
+.btn-ghost:hover{color:var(--ink)}
+.btn-line{border:1px solid var(--line-2);background:var(--surface)}
+.btn-line:hover{border-color:var(--ink)}
+.btn[disabled]{opacity:.35;pointer-events:none}
+.kbd{font-size:12px;color:var(--muted)}
+
+/* ---------- Welcome ---------- */
+.welcome{min-height:100vh;display:grid;place-items:center;padding:40px 24px}
+.welcome-in{max-width:640px;animation:in .8s var(--ease) both}
+.welcome h1{font-family:var(--serif);font-weight:400;font-size:clamp(44px,7vw,76px);line-height:1;letter-spacing:-.02em;margin:22px 0 22px}
+.welcome h1 em{color:var(--accent)}
+.welcome p.lede{font-size:18px}
+.meta{display:flex;gap:26px;margin:34px 0 38px;flex-wrap:wrap}
+.meta div{font-size:13.5px;color:var(--muted)}
+.meta b{display:block;color:var(--ink);font-weight:500;font-size:15px}
+.welcome .actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.welcome .btn-primary{margin-left:0}
+
+/* ---------- Review ---------- */
+.review{display:flex;flex-direction:column;gap:12px;margin-top:8px}
+.rv{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px}
+.rv-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.rv-h h3{font-family:var(--serif);font-weight:400;font-size:22px}
+.rv-h button{font-size:13px;color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+.rv dl{display:grid;grid-template-columns:minmax(120px,38%) 1fr;gap:6px 16px;font-size:14px}
+.rv dt{color:var(--muted)}
+.rv dd{white-space:pre-wrap;word-break:break-word}
+.rv .none{font-size:14px;color:var(--muted)}
+.dots{display:inline-flex;gap:4px;vertical-align:middle}
+.dots i{width:14px;height:14px;border-radius:50%;border:1px solid rgba(0,0,0,.12)}
+
+/* ---------- Done ---------- */
+.done-wrap{text-align:left}
+.done-ic{width:56px;height:56px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;animation:pop .6s var(--ease) both}
+.done-ic svg{width:26px;height:26px}
+@keyframes pop{from{transform:scale(.5);opacity:0}to{transform:none;opacity:1}}
+.send-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:28px}
+.send-grid .card{min-height:0}
+.addr{font-size:13px;color:var(--muted);margin-top:14px}
+.toast{position:fixed;left:50%;bottom:96px;transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:11px 18px;border-radius:999px;font-size:14px;opacity:0;pointer-events:none;transition:all .3s var(--ease);z-index:20}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* ---------- Responsive ---------- */
+@media (max-width:960px){
+  .app{grid-template-columns:1fr}
+  .rail{display:none}
+  .nav{left:0}
+  .mobile-brand{display:flex}
+}
+@media (max-width:640px){
+  .topbar-in,.progress,.stage,.nav-in{padding-left:20px;padding-right:20px}
+  .stage{padding-top:28px}
+  .row{grid-template-columns:1fr}
+  .cards{grid-template-columns:1fr 1fr}
+  .card{min-height:104px;padding:14px}
+  .styles{grid-template-columns:1fr 1fr}
+  .thumb{height:96px}
+  .scale{grid-template-columns:1fr 1fr}
+  .send-grid{grid-template-columns:1fr}
+  .rv dl{grid-template-columns:1fr;gap:2px}
+  .rv dd{margin-bottom:8px}
+  .kbd{display:none}
+  .btn{height:48px;padding:0 20px}
+  .mrow{padding:12px 14px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* =========================================================
+   CONFIGURAZIONE — modifica questi valori prima di inviare il link
+   ========================================================= */
+const CONFIG = {
+  agencyName:  "Studio Web",                 // nome che appare in alto
+  agencyTagline: "Web design & landing page",
+  ownerEmail:  "paolonoto2005@gmail.com",    // dove ricevere i brief via email
+  autoSend:    true,                         // invio automatico all'email qui sopra (via FormSubmit, gratuito)
+  formsubmitId: "",                          // facoltativo: codice alias FormSubmit da usare al posto dell'email
+  whatsapp:    "",                           // es. "393331234567" (senza + e spazi)
+  web3formsKey: "",                          // alternativa: chiave da web3forms.com (se presente ha la precedenza)
+  storageKey:  "project-brief-v1"
+};
+
+/* ---------- Icone (stroke 24) ---------- */
+const P = {
+  check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  arrow:'<path d="M5 12h14M13 6l6 6-6 6"/>',
+  back:'<path d="M19 12H5M11 6l-6 6 6 6"/>',
+  info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
+  msg:'<path d="M4 5h16v11H9l-5 4z"/>',
+  cal:'<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+  users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M16 4.5a3.5 3.5 0 010 7M21.5 20c0-2.8-1.6-4.9-4-5.7"/>',
+  bag:'<path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 016 0v2"/>',
+  layers:'<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',
+  star:'<path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.8z"/>',
+  image:'<rect x="3.5" y="4.5" width="17" height="15" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="M20.5 16l-5-5-9 8.5"/>',
+  file:'<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/>',
+  globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.7 5.6 3.7 9s-1.2 6.4-3.7 9c-2.5-2.6-3.7-5.6-3.7-9S9.5 5.6 12 3z"/>',
+  target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
+  phone:'<path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z"/>',
+  mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5L12 13l8.5-6.5"/>',
+  pin:'<path d="M12 21s-7-6.2-7-12a7 7 0 0114 0c0 5.8-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/>',
+  insta:'<rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17 7h.01"/>',
+  lock:'<rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 018 0v3"/>',
+  card:'<rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h3"/>',
+  send:'<path d="M21 3L10 14M21 3l-7 18-4-7-7-4z"/>',
+  lang:'<path d="M4 5h9M8.5 3v2M6 5c.5 3.5 3 6.5 6 8M11 5c-.8 3.8-3.4 7-7 9"/><path d="M13 21l4-9 4 9M14.5 18h5"/>',
+  chat:'<path d="M20 12a8 8 0 01-11.7 7.1L4 20l1-4A8 8 0 1120 12z"/>',
+  search:'<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.3-4.3"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  spark:'<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M18 6l-2.5 2.5M8.5 15.5L6 18"/>',
+  home:'<path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-6h4v6"/>',
+  quote:'<path d="M7 7h4v4c0 3-1.5 5-4 6M14 7h4v4c0 3-1.5 5-4 6"/>',
+  tag:'<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8" r="1.5"/>',
+  help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 114 2c-1 .6-1.5 1.2-1.5 2.5M12 17h.01"/>',
+  pen:'<path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/>',
+  grid:'<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
+  copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 00-1-1H5a1 1 0 00-1 1v10a1 1 0 001 1h3"/>',
+  shield:'<path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>',
+  trend:'<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>',
+  eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  wrench:'<path d="M14.5 6.5a4 4 0 005 5L13 18l-3 3-4-4 3-3 6.5-6.5a4 4 0 01-1-1z"/>',
+  play:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9.5v5l4.5-2.5z"/>',
+  euro:'<path d="M17 6.5A7 7 0 007 12a7 7 0 0010 5.5M4.5 10.5h9M4.5 13.5h9"/>',
+  cookie:'<path d="M20.5 12.5A8.5 8.5 0 1111.5 3.5a3 3 0 003 3.5 3 3 0 003 3 3 3 0 003 2.5z"/><path d="M8.5 9.5h.01M9.5 15h.01M14.5 15.5h.01"/>',
+  gauge:'<path d="M4 17a8 8 0 1116 0"/><path d="M12 17l4-5"/>'
+};
+const icon = (k, cls='') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[k]||P.spark}</svg>`;
+
+/* ---------- Questionario ---------- */
+const STEPS = [
+{ id:'generali', short:'Informazioni generali', title:'Partiamo dalle <em>basi</em>.',
+  lede:'Chi sei, come contattarti e che tipo di progetto hai in mente. Bastano un paio di minuti.',
+  fields:[
+    {row:[
+      {id:'attivita', type:'text', label:'Nome dell’attività', req:true, ph:'Es. Barberia Rossi'},
+      {id:'referente', type:'text', label:'Nome e cognome del referente', req:true, ph:'Es. Marco Rossi'}]},
+    {row:[
+      {id:'email', type:'email', label:'Email', req:true, ph:'nome@attivita.it'},
+      {id:'telefono', type:'tel', label:'Telefono', req:true, ph:'+39 333 123 4567'}]},
+    {row:[
+      {id:'indirizzo', type:'text', label:'Indirizzo dell’attività', ph:'Via, numero civico, città, CAP'},
+      {id:'piva', type:'piva', label:'Partita IVA', ph:'Es. 01234567890', inputmode:'numeric', hint:'11 cifre. Se non ce l’hai, lascia vuoto.'}]},
+    {row:[
+      {id:'settore', type:'text', label:'Settore commerciale', ph:'Es. Parrucchiere, ristorante, studio legale…'},
+      {id:'anno', type:'text', label:'Anno di apertura', ph:'Es. 2015', inputmode:'numeric'}]},
+    {row:[
+      {id:'sito_attuale', type:'url', label:'Sito web attuale', opt:true, ph:'https://…'},
+      {id:'social', type:'textarea', label:'Profili social', opt:true, ph:'Instagram, Facebook, TikTok, LinkedIn… un link per riga', small:true}]},
+    {id:'tipo_progetto', type:'cards', label:'Che tipo di progetto ti serve?', req:true, multi:false, other:true, options:[
+      {v:'Landing page', i:'target', d:'Una pagina focalizzata su un’azione'},
+      {v:'Sito vetrina', i:'layers', d:'Presentare attività e servizi'},
+      {v:'Restyling di un sito esistente', i:'pen', d:'Rinnovare quello che hai'},
+      {v:'Sito con prenotazioni', i:'cal', d:'Appuntamenti online'},
+      {v:'E-commerce', i:'bag', d:'Vendere prodotti online'},
+      {v:'Altro', i:'spark', d:'Raccontaci tu'}]}
+  ]},
+
+{ id:'attivita_info', short:'La tua attività', title:'Raccontaci la tua <em>attività</em>.',
+  lede:'Più sappiamo del tuo lavoro, più il sito ti assomiglierà. Scrivi liberamente, come se lo spiegassi a voce.',
+  fields:[
+    {id:'descrizione', type:'textarea', label:'Come descriveresti la tua attività?', ph:'In poche righe: cosa fai, per chi, e come lo fai.'},
+    {id:'servizi', type:'textarea', label:'Quali prodotti o servizi offri?', ph:'Elenca tutto ciò che offri, anche brevemente.'},
+    {row:[
+      {id:'servizi_top', type:'textarea', label:'I servizi più importanti', ph:'Quelli che vuoi mettere in primo piano', small:true},
+      {id:'servizi_redditizi', type:'textarea', label:'I servizi più redditizi', ph:'Quelli che ti fanno guadagnare di più', small:true}]},
+    {id:'differenza', type:'textarea', label:'Cosa ti rende diverso dai concorrenti?', ph:'Perché un cliente dovrebbe scegliere te e non un altro?'},
+    {id:'punti_forza', type:'textarea', label:'I tuoi principali punti di forza', ph:'Esperienza, qualità, prezzo, rapidità, cura del cliente…', small:true},
+    {id:'storia', type:'textarea', label:'Qual è la storia della tua attività?', opt:true, ph:'Come è nata, chi c’è dietro, i momenti importanti.'},
+    {id:'valori', type:'chips', label:'Quali valori vuoi trasmettere?', multi:true, other:true, hint:'Scegline quanti vuoi.', options:['Affidabilità','Qualità','Esperienza','Innovazione','Cura del dettaglio','Accoglienza','Trasparenza','Sostenibilità','Tradizione','Creatività','Esclusività','Convenienza','Altro']},
+    {id:'posizionamento', type:'scale', label:'Qual è il tuo posizionamento di prezzo?', options:[
+      {v:'Economico', lv:'€', d:'Prezzo accessibile'},
+      {v:'Medio', lv:'€€', d:'Buon rapporto qualità/prezzo'},
+      {v:'Premium', lv:'€€€', d:'Qualità superiore'},
+      {v:'Luxury', lv:'€€€€', d:'Esclusivo, alta gamma'}]}
+  ]},
+
+{ id:'obiettivi', short:'Obiettivi del sito', title:'Cosa deve <em>ottenere</em> il sito?',
+  lede:'Un bel sito non basta: deve portarti risultati. Questa è una delle sezioni più importanti.',
+  fields:[
+    {id:'obiettivi', type:'cards', label:'Quali risultati vuoi ottenere?', hint:'Puoi selezionarne più di uno.', multi:true, other:true, options:[
+      {v:'Più richieste di informazioni', i:'msg'},
+      {v:'Più prenotazioni', i:'cal'},
+      {v:'Nuovi clienti', i:'users'},
+      {v:'Vendere prodotti', i:'bag'},
+      {v:'Presentare i servizi', i:'layers'},
+      {v:'Rafforzare il brand', i:'star'},
+      {v:'Mostrare un portfolio', i:'image'},
+      {v:'Richieste di preventivo', i:'file'},
+      {v:'Migliorare la presenza online', i:'globe'},
+      {v:'Altro', i:'spark'}]},
+    {id:'obiettivo_primario', type:'chips', label:'Se dovessi sceglierne uno solo, quale sarebbe?', multi:false, from:'obiettivi', hint:'Ci aiuta a decidere cosa mettere in primo piano.'},
+    {id:'cta', type:'chips', label:'Qual è l’azione principale che vuoi che il visitatore compia?', multi:false, other:true, options:['Chiamare','Scrivere su WhatsApp','Compilare un modulo','Prenotare online','Acquistare','Richiedere un preventivo','Venire in sede','Iscriversi alla newsletter','Altro']},
+    {id:'problema', type:'textarea', label:'Quale problema commerciale vuoi risolvere?', ph:'Es. ricevo poche richieste, i clienti non trovano i miei prezzi, perdo tempo a rispondere sempre alle stesse domande…'},
+    {id:'successo', type:'textarea', label:'Come misureresti il successo del nuovo sito?', ph:'Es. 20 prenotazioni in più al mese, più chiamate, più visibilità su Google…', small:true}
+  ]},
+
+{ id:'target', short:'Target e clientela', title:'Chi sono i tuoi <em>clienti</em>?',
+  lede:'Progettiamo il sito per le persone che devono sceglierti. Aiutaci a conoscerle.',
+  fields:[
+    {id:'eta', type:'chips', label:'Età media dei clienti', multi:true, options:['Under 18','18–24','25–34','35–44','45–54','55–64','65+']},
+    {id:'tipologia_clienti', type:'chips', label:'Tipologia di clientela', multi:true, options:['Privati','Famiglie','Professionisti','Aziende (B2B)','Turisti','Studenti','Enti pubblici']},
+    {row:[
+      {id:'provenienza', type:'text', label:'Da dove arrivano?', ph:'Es. Treviso e provincia, tutta Italia…'},
+      {id:'reddito', type:'chips', label:'Fascia di reddito', opt:true, multi:false, options:['Bassa','Media','Medio-alta','Alta','Non rilevante']}]},
+    {id:'esigenze', type:'textarea', label:'Quali sono le loro esigenze principali?', ph:'Cosa cercano quando arrivano da te?', small:true},
+    {id:'problemi_clienti', type:'textarea', label:'Quali problemi vogliono risolvere?', small:true},
+    {id:'perche_scelgono', type:'textarea', label:'Perché scelgono proprio te?', ph:'Cosa ti dicono i clienti soddisfatti?', small:true},
+    {id:'segmenti', type:'textarea', label:'Hai segmenti di clientela diversi?', opt:true, ph:'Es. clienti abituali vs nuovi, uomini vs donne, privati vs aziende…', small:true},
+    {id:'cliente_ideale', type:'textarea', label:'Se dovessi descrivere il tuo cliente ideale, come lo descriveresti?', ph:'Età, lavoro, abitudini, cosa gli piace, cosa lo preoccupa…'}
+  ]},
+
+{ id:'brand', short:'Brand e stile', title:'L’immagine che vuoi <em>comunicare</em>.',
+  lede:'Qui definiamo la direzione creativa. Non esistono risposte giuste: segui il tuo gusto.',
+  fields:[
+    {group:'Materiali che hai già', sub:'Dicci cosa hai a disposizione. Potrai inviarci i file con un link.'},
+    {id:'materiali', type:'matrix', options:['Logo','Colori aziendali definiti','Font aziendali','Brand guidelines','Fotografie','Video','Materiale pubblicitario (volantini, biglietti…)','Grafiche già utilizzate']},
+    {id:'link_materiali', type:'url', label:'Link ai materiali', opt:true, ph:'Google Drive, Dropbox, WeTransfer…', hint:'Carica logo, foto e grafiche in una cartella condivisa e incolla qui il link.'},
+    {id:'colori_brand', type:'colors', label:'Colori aziendali', opt:true, hint:'Se li conosci, aggiungili. Puoi anche lasciarli descritti a parole qui sotto.'},
+    {group:'Stile visivo'},
+    {id:'stili', type:'styles', label:'Quali stili ti piacciono?', hint:'Selezionane anche più di uno.', multi:true},
+    {row:[
+      {id:'colori_si', type:'textarea', label:'Colori che preferisci', ph:'Es. toni caldi, verde bosco, nero e oro…', small:true},
+      {id:'colori_no', type:'textarea', label:'Colori da evitare assolutamente', ph:'Es. rosa, rosso acceso…', small:true}]},
+    {group:'Siti di riferimento', sub:'Ci servono per capire i tuoi gusti, non per copiare: ogni sito sarà progettato su misura per te.'},
+    {id:'siti_piacciono', type:'repeater', label:'Siti che ti piacciono', add:'Aggiungi un sito', fields:[{k:'url',ph:'https://…'},{k:'nota',ph:'Cosa ti piace? Colori, foto, struttura, sensazione…',ta:true}]},
+    {id:'siti_non_piacciono', type:'repeater', label:'Siti che non ti piacciono', opt:true, add:'Aggiungi un sito', fields:[{k:'url',ph:'https://…'},{k:'nota',ph:'Cosa non ti convince?',ta:true}]},
+    {id:'elementi_evitare', type:'textarea', label:'Elementi visivi da evitare', opt:true, ph:'Es. troppe animazioni, foto stock, testi lunghi, sfondi scuri…', small:true}
+  ]},
+
+{ id:'struttura', short:'Struttura del sito', title:'Le <em>pagine</em> del tuo sito.',
+  lede:'Seleziona le sezioni che vorresti. Per ognuna puoi aggiungere dettagli o idee.',
+  fields:[
+    {id:'sezioni', type:'cards', label:'Quali sezioni vuoi inserire?', multi:true, other:true, options:[
+      {v:'Home', i:'home'},{v:'Chi siamo', i:'users'},{v:'Servizi', i:'layers'},{v:'Prodotti', i:'bag'},
+      {v:'Listino prezzi', i:'tag'},{v:'Portfolio', i:'grid'},{v:'Galleria fotografica', i:'image'},{v:'Recensioni', i:'quote'},
+      {v:'FAQ', i:'help'},{v:'Contatti', i:'mail'},{v:'Blog', i:'pen'},{v:'Prenotazioni', i:'cal'},
+      {v:'E-commerce', i:'card'},{v:'Altro', i:'spark'}]},
+    {id:'dettagli_sezioni', type:'details', label:'Dettagli per sezione', opt:true, from:'sezioni', hint:'Cosa vorresti trovare in ciascuna pagina?'},
+    {group:'Contenuti disponibili'},
+    {id:'contenuti', type:'matrix', options:['Testi già pronti','Fotografie professionali','Video','Descrizione dei servizi','Listino prezzi aggiornato','Testimonianze o recensioni autorizzate']}
+  ]},
+
+{ id:'funzionalita', short:'Funzionalità', title:'Cosa deve <em>saper fare</em>?',
+  lede:'Le funzioni che il sito deve offrire ai tuoi clienti (e a te).',
+  fields:[
+    {id:'funzioni', type:'cards', label:'Funzionalità richieste', multi:true, other:true, options:[
+      {v:'Collegamento WhatsApp', i:'phone'},{v:'Modulo contatti', i:'mail'},{v:'Prenotazione appuntamenti', i:'cal'},
+      {v:'Integrazione Google Calendar', i:'clock'},{v:'Pagamenti online', i:'card'},{v:'E-commerce', i:'bag'},
+      {v:'Newsletter', i:'send'},{v:'Google Maps', i:'pin'},{v:'Feed Instagram', i:'insta'},
+      {v:'Area riservata clienti', i:'lock'},{v:'Sito multilingua', i:'lang'},{v:'Recensioni Google', i:'star'},
+      {v:'Chat / assistente', i:'chat'},{v:'Blog / news', i:'pen'},{v:'Altro', i:'spark'}]},
+    {id:'lingue', type:'text', label:'Se multilingua, quali lingue?', opt:true, ph:'Es. italiano, inglese, tedesco', showIf:{f:'funzioni', has:'Sito multilingua'}},
+    {id:'gestionali', type:'textarea', label:'Usi già strumenti o gestionali da collegare?', opt:true, ph:'Es. Treatwell, Fresha, Booksy, Shopify, Mailchimp, gestionale di cassa…', small:true},
+    {id:'autonomia', type:'chips', label:'Vuoi aggiornare tu i contenuti dopo la consegna?', multi:false, options:['Sì, in autonomia','Solo piccole modifiche','No, preferisco affidarmi a voi']}
+  ]},
+
+{ id:'online', short:'Dominio e visibilità', title:'Dominio, email e <em>Google</em>.',
+  lede:'Qualche informazione tecnica: se non sai rispondere, nessun problema, ci pensiamo noi.',
+  fields:[
+    {id:'dominio', type:'chips', label:'Hai già un dominio (es. tuaattivita.it)?', multi:false, options:['Sì','No','Non lo so']},
+    {id:'dominio_nome', type:'text', label:'Quale dominio hai o vorresti?', opt:true, ph:'tuaattivita.it'},
+    {id:'tecnico', type:'matrix', options:['Hosting già attivo','Email professionale (@tuaattivita.it)','Profilo Google Business','Accesso al sito attuale']},
+    {id:'parole_chiave', type:'textarea', label:'Con quali parole vorresti essere trovato su Google?', opt:true, ph:'Es. barbiere Treviso, taglio uomo Mogliano…', small:true},
+    {id:'concorrenti', type:'textarea', label:'Principali concorrenti', opt:true, ph:'Nomi o link dei concorrenti che conosci', small:true}
+  ]},
+
+{ id:'tempi', short:'Tempi e budget', title:'Tempi e <em>investimento</em>.',
+  lede:'Ci aiuta a proporti la soluzione più adatta, senza sorprese.',
+  fields:[
+    {id:'scadenza', type:'chips', label:'Entro quando vorresti il sito online?', multi:false, options:['Prima possibile','Entro 1 mese','1–2 mesi','2–3 mesi','Nessuna fretta','Data precisa']},
+    {id:'data_precisa', type:'text', label:'Quale data?', ph:'Es. apertura del 15 marzo', showIf:{f:'scadenza', has:'Data precisa'}},
+    {id:'budget', type:'chips', label:'Budget indicativo', multi:false, options:['Fino a 500 €','500 – 1.000 €','1.000 – 2.500 €','2.500 – 5.000 €','Oltre 5.000 €','Da definire']},
+    {id:'manutenzione', type:'chips', label:'Ti interessa un servizio di assistenza continuativa?', multi:false, options:['Sì','No','Vorrei saperne di più']},
+    {id:'decisori', type:'text', label:'Chi prenderà le decisioni sul progetto?', opt:true, ph:'Es. io, io e il mio socio…'},
+    {id:'note_finali', type:'textarea', label:'C’è altro che dovremmo sapere?', opt:true, ph:'Idee, dubbi, richieste particolari…'}
+  ]},
+
+{ id:'riepilogo', short:'Riepilogo e invio', title:'Ultimo <em>controllo</em>.', review:true,
+  lede:'Rileggi le risposte: puoi tornare su qualsiasi sezione per modificarle.',
+  fields:[
+    {id:'privacy', type:'consent', req:true, label:'Acconsento al trattamento dei dati forniti al solo scopo di elaborare la proposta e realizzare il progetto (GDPR – Reg. UE 2016/679).'}
+  ]}
+];
+
+const STYLES = [
+  {v:'Minimalista', d:'Essenziale, molto spazio', tb:'#FAFAF8', tf:'#111', ta:'#111', tff:'Geist, sans-serif', ts:'15px', tw:300, tr:'0'},
+  {v:'Moderno', d:'Pulito, deciso, attuale', tb:'#EEF1FF', tf:'#121A3B', ta:'#3D5AFE', tff:'Geist, sans-serif', ts:'17px', tw:600, tr:'999px', tls:'-.02em'},
+  {v:'Elegante', d:'Raffinato e misurato', tb:'#F3EEE6', tf:'#2A2520', ta:'#2A2520', tff:'"Instrument Serif", serif', ts:'20px', tst:'italic', tr:'0'},
+  {v:'Luxury', d:'Esclusivo, nero e oro', tb:'#0E0E0E', tf:'#D8C08A', ta:'#D8C08A', tbt:'#0E0E0E', tff:'"Instrument Serif", serif', ts:'15px', ttt:'uppercase', tls:'.22em', tr:'0'},
+  {v:'Corporate', d:'Solido, istituzionale', tb:'#FFFFFF', tf:'#0D2847', ta:'#0D4C92', tff:'Geist, sans-serif', ts:'15px', tw:600, tr:'4px'},
+  {v:'Creativo', d:'Audace, colorato', tb:'#FFE24D', tf:'#1A1A1A', ta:'#FF4D8D', tff:'Geist, sans-serif', ts:'21px', tw:600, tr:'999px', tls:'-.03em'},
+  {v:'Editoriale', d:'Come una rivista', tb:'#F7F5F0', tf:'#141414', ta:'#C8102E', tff:'"Instrument Serif", serif', ts:'24px', tr:'0', tls:'-.02em'},
+  {v:'Tecnologico', d:'Digitale, futuristico', tb:'#0B1020', tf:'#E6F0FF', ta:'#28E0B9', tbt:'#0B1020', tff:'ui-monospace, monospace', ts:'13px', tr:'4px'},
+  {v:'Naturale', d:'Organico, toni terra', tb:'#E7EBDD', tf:'#2F3B26', ta:'#5B7247', tff:'"Instrument Serif", serif', ts:'19px', tr:'999px'},
+  {v:'Vintage', d:'Retrò, nostalgico', tb:'#EBDDC3', tf:'#5A2E1A', ta:'#A4462B', tff:'Georgia, serif', ts:'16px', tw:700, ttt:'uppercase', tls:'.06em', tr:'2px'},
+  {v:'Artigianale', d:'Fatto a mano, autentico', tb:'#F1E6D6', tf:'#3E2C1F', ta:'#7A5234', tff:'"Instrument Serif", serif', ts:'19px', tst:'italic', tr:'6px'}
+];
+
+/* ---------- Stato ---------- */
+let state = { started:false, step:0, a:{}, visited:[], submitted:false };
+try { const s = JSON.parse(localStorage.getItem(CONFIG.storageKey)); if (s && s.a) state = Object.assign(state, s); } catch(e){}
+const A = state.a;
+let saveT;
+function save(){ clearTimeout(saveT); saveT = setTimeout(()=>{ try{ localStorage.setItem(CONFIG.storageKey, JSON.stringify(state)); }catch(e){} }, 250); }
+
+const esc = s => String(s??'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $ = (s, el=document) => el.querySelector(s);
+const root = $('#root');
+const flat = st => st.fields.flatMap(f => f.row ? f.row : [f]);
+const optVal = o => typeof o === 'string' ? o : o.v;
+const isEmpty = v => v==null || v==='' || (Array.isArray(v) && !v.length) || (typeof v==='object' && !Array.isArray(v) && !Object.keys(v).length);
+
+/* ---------- Render ---------- */
+function render(){
+  if (!state.started) return renderWelcome();
+  if (state.submitted) return renderShell(renderDone());
+  renderShell();
+}
+
+function renderWelcome(){
+  root.innerHTML = `
+  <div class="welcome"><div class="welcome-in">
+    <div class="brand"><div class="brand-mark">${esc(CONFIG.agencyName[0])}</div><div>${esc(CONFIG.agencyName)}<small>${esc(CONFIG.agencyTagline)}</small></div></div>
+    <h1>Diamo forma al tuo<br>nuovo <em>sito web</em>.</h1>
+    <p class="lede">Questo breve percorso ci aiuta a conoscere la tua attività, i tuoi obiettivi e il tuo gusto. Con queste informazioni progetteremo un sito su misura, pensato per portarti risultati concreti.</p>
+    <div class="meta">
+      <div><b>${STEPS.length} sezioni</b>brevi e guidate</div>
+      <div><b>15–20 minuti</b>circa</div>
+      <div><b>Salvataggio automatico</b>puoi riprendere quando vuoi</div>
+    </div>
+    <div class="actions">
+      <button class="btn btn-primary" id="start">${Object.keys(A).length ? 'Riprendi da dove eri rimasto' : 'Iniziamo'} ${icon('arrow')}</button>
+      ${Object.keys(A).length ? `<button class="btn btn-ghost" id="restart">Ricomincia da capo</button>` : ''}
+    </div>
+  </div></div>`;
+  $('#start').onclick = () => { state.started = true; save(); render(); window.scrollTo(0,0); };
+  const r = $('#restart'); if (r) r.onclick = () => openReset();
+}
+
+function stepDone(i){
+  const st = STEPS[i];
+  if (!state.visited.includes(i) || i === state.step) return false;
+  return flat(st).filter(f=>f.req).every(f=>!isEmpty(A[f.id]));
+}
+
+function renderShell(customStage){
+  const i = state.step, st = STEPS[i];
+  const pct = state.submitted ? 100 : Math.round((i)/(STEPS.length) * 100);
+  root.innerHTML = `
+  <div class="app">
+    <aside class="rail">
+      <div class="brand"><div class="brand-mark">${esc(CONFIG.agencyName[0])}</div><div>${esc(CONFIG.agencyName)}<small>Project brief</small></div></div>
+      <ol class="steps">${STEPS.map((s,k)=>`<li><button data-go="${k}" class="${stepDone(k)||(state.submitted)?'done':''}" ${k===i&&!state.submitted?'aria-current="step"':''}><span class="n">${(stepDone(k)||state.submitted)?icon('check'):k+1}</span>${esc(s.short)}</button></li>`).join('')}</ol>
+      <div class="rail-foot"><span class="save-dot">Risposte salvate su questo dispositivo</span><span>Puoi chiudere e riprendere in qualsiasi momento.</span></div>
+    </aside>
+    <div class="main">
+      <div class="topbar">
+        <div class="topbar-in"><span class="mobile-brand brand" style="font-size:14px">${esc(CONFIG.agencyName)}</span><span>${state.submitted?'Completato':`Sezione ${i+1} di ${STEPS.length}`}</span><span>${pct}%</span></div>
+        <div class="progress"><div class="bar"><i style="width:${pct}%"></i></div></div>
+      </div>
+      <main class="stage" id="stage">${customStage || renderStep(st, i)}</main>
+    </div>
+  </div>
+  ${state.submitted ? '' : `<div class="nav"><div class="nav-in">
+    <button class="btn btn-ghost" id="prev" ${i===0?'disabled':''}>${icon('back')} Indietro</button>
+    <span class="kbd">${i<STEPS.length-1?'':''}</span>
+    <button class="btn btn-primary" id="next">${i===STEPS.length-1?'Invia il brief':'Continua'} ${icon(i===STEPS.length-1?'send':'arrow')}</button>
+  </div></div>`}`;
+  requestAnimationFrame(()=>{ const b = $('.bar i'); if (b) b.style.width = pct + '%'; });
+  bind();
+}
+
+function renderStep(st, i){
+  return `<section class="step" aria-labelledby="h">
+    <div class="eyebrow"><b>${String(i+1).padStart(2,'0')}</b> ${esc(st.short)}</div>
+    <h1 class="title" id="h">${st.title}</h1>
+    <p class="lede">${esc(st.lede)}</p>
+    ${st.review ? renderReview() : ''}
+    <div class="fields">${st.fields.map(renderField).join('')}</div>
+  </section>`;
+}
+
+function lab(f){
+  if (!f.label) return '';
+  return `<label class="label" for="f_${f.id}">${esc(f.label)}${f.req?'<span class="req">*</span>':''}${f.opt?'<span class="opt">facoltativo</span>':''}</label>${f.hint?`<div class="hint">${esc(f.hint)}</div>`:''}`;
+}
+
+function renderField(f){
+  if (f.row) return `<div class="row">${f.row.map(x=>renderField(Object.assign({},x))).join('')}</div>`;
+  if (f.group) return `<div class="group-title">${esc(f.group)}${f.sub?`<small>${esc(f.sub)}</small>`:''}</div>`;
+  if (f.showIf){ const v = A[f.showIf.f]; const ok = Array.isArray(v) ? v.includes(f.showIf.has) : v===f.showIf.has; if (!ok) return `<div data-cond="${f.id}" hidden></div>`; }
+  const v = A[f.id];
+  const wrap = (inner, span=true) => `<div class="field ${span?'span':''}" data-field="${f.id}">${lab(f)}${inner}<div class="err">${f.type==='email'?'Inserisci un indirizzo email valido.':'Questo campo è necessario per proseguire.'}</div></div>`;
+  switch(f.type){
+    case 'piva':
+      return `<div class="field" data-field="${f.id}">${lab(f)}<input class="input" id="f_${f.id}" data-k="${f.id}" type="text" inputmode="numeric" maxlength="16" placeholder="${esc(f.ph)}" value="${esc(v||'')}" autocomplete="off"><div class="err">La Partita IVA italiana è composta da 11 cifre.</div></div>`;
+    case 'text': case 'email': case 'tel': case 'url':
+      return wrap(`<input class="input" id="f_${f.id}" data-k="${f.id}" type="${f.type==='url'?'url':f.type}" ${f.inputmode?`inputmode="${f.inputmode}"`:''} placeholder="${esc(f.ph||'')}" value="${esc(v||'')}" autocomplete="${({email:'email',tel:'tel',referente:'name',attivita:'organization',indirizzo:'street-address'})[f.type]||({referente:'name',attivita:'organization',indirizzo:'street-address'})[f.id]||'off'}">`);
+    case 'textarea':
+      return wrap(`<textarea class="textarea" id="f_${f.id}" data-k="${f.id}" placeholder="${esc(f.ph||'')}" ${f.small?'style="min-height:92px"':''}>${esc(v||'')}</textarea>`);
+    case 'chips': {
+      let opts = f.options || [];
+      if (f.from){ opts = (A[f.from]||[]).filter(x=>x!=='Altro'); if (A[f.from+'_altro']) opts.push(A[f.from+'_altro']); if (!opts.length) return wrap(`<div class="empty-note">Seleziona prima almeno un obiettivo qui sopra.</div>`); }
+      const sel = f.multi ? (v||[]) : [v];
+      return wrap(`<div class="chips" role="group">${opts.map(o=>{const val=optVal(o);return `<button type="button" class="chip" data-chip="${f.id}" data-v="${esc(val)}" data-multi="${f.multi?1:0}" aria-pressed="${sel.includes(val)}">${icon('check','tick')}${esc(val)}</button>`}).join('')}</div>${otherInput(f)}`);
+    }
+    case 'cards': {
+      const sel = f.multi ? (v||[]) : [v];
+      return wrap(`<div class="cards" role="group">${f.options.map(o=>`<button type="button" class="card" data-chip="${f.id}" data-v="${esc(o.v)}" data-multi="${f.multi?1:0}" aria-pressed="${sel.includes(o.v)}"><span class="check">${icon('check')}</span><span class="ic">${icon(o.i)}</span><span class="t">${esc(o.v)}</span>${o.d?`<span class="d">${esc(o.d)}</span>`:''}</button>`).join('')}</div>${otherInput(f)}`);
+    }
+    case 'scale':
+      return wrap(`<div class="cards scale" role="group">${f.options.map(o=>`<button type="button" class="card" data-chip="${f.id}" data-v="${esc(o.v)}" data-multi="0" aria-pressed="${v===o.v}"><span class="check">${icon('check')}</span><span class="lv">${o.lv}</span><span class="t">${esc(o.v)}</span><span class="d">${esc(o.d)}</span></button>`).join('')}</div>`);
+    case 'styles': {
+      const sel = v||[];
+      return wrap(`<div class="cards styles" role="group">${STYLES.map(s=>`<button type="button" class="card" data-chip="${f.id}" data-v="${s.v}" data-multi="1" aria-pressed="${sel.includes(s.v)}">
+        <div class="thumb" style="--tb:${s.tb};--tf:${s.tf};--ta:${s.ta};--tff:${s.tff};--ts:${s.ts};${s.tw?`--tw:${s.tw};`:''}${s.tst?`--tst:${s.tst};`:''}${s.ttt?`--ttt:${s.ttt};`:''}${s.tls?`--tls:${s.tls};`:''}${s.tr?`--tr:${s.tr};`:''}${s.tbt?`--tbt:${s.tbt};`:''}">
+          <div class="nav"><span style="font-family:var(--tff)">BRAND</span><span><i></i><i></i><i></i></span></div>
+          <div class="h">${s.v}</div><div class="l"></div><div class="l" style="width:48%"></div><div class="b">SCOPRI</div>
+        </div>
+        <span class="check">${icon('check')}</span><span class="t">${s.v}</span><span class="d">${s.d}</span></button>`).join('')}</div>`);
+    }
+    case 'matrix': {
+      const m = v||{};
+      const choices = ['Sì','In parte','No'];
+      return wrap(`<div class="matrix">${f.options.map(q=>`<div class="mrow"><span class="q">${esc(q)}</span><span class="seg">${choices.map(c=>`<button type="button" data-mx="${f.id}" data-q="${esc(q)}" data-v="${c}" aria-pressed="${m[q]===c}">${c}</button>`).join('')}</span></div>`).join('')}</div>`);
+    }
+    case 'colors': {
+      const cols = v||[];
+      return wrap(`<div class="swatches" id="sw_${f.id}">${cols.map((c,k)=>`<span class="sw"><input type="color" value="${esc(c)}" data-col="${f.id}" data-i="${k}" aria-label="Colore ${k+1}"><span>${esc(c.toUpperCase())}</span><button type="button" class="x" data-colrm="${f.id}" data-i="${k}" aria-label="Rimuovi">×</button></span>`).join('')}${cols.length<6?`<button type="button" class="addbtn" data-coladd="${f.id}">+ Aggiungi colore</button>`:''}</div>`);
+    }
+    case 'repeater': {
+      const items = v && v.length ? v : [{}];
+      return wrap(`<div class="rep">${items.map((it,k)=>`<div class="rep-item"><div class="rep-fields">${f.fields.map(sf=> sf.ta ? `<textarea class="textarea" data-rep="${f.id}" data-i="${k}" data-sk="${sf.k}" placeholder="${esc(sf.ph)}">${esc(it[sf.k]||'')}</textarea>` : `<input class="input" type="url" data-rep="${f.id}" data-i="${k}" data-sk="${sf.k}" placeholder="${esc(sf.ph)}" value="${esc(it[sf.k]||'')}">`).join('')}</div>${items.length>1?`<button type="button" class="rm" data-reprm="${f.id}" data-i="${k}">Rimuovi</button>`:'<span></span>'}</div>`).join('')}<div><button type="button" class="addbtn" data-repadd="${f.id}">+ ${esc(f.add)}</button></div></div>`);
+    }
+    case 'details': {
+      const secs = (A[f.from]||[]).filter(x=>x!=='Altro'); if (A[f.from+'_altro']) secs.push(A[f.from+'_altro']);
+      const d = v||{};
+      return wrap(`<div class="details">${secs.length ? secs.map(s=>`<div class="detail"><div class="dh">${esc(s)}</div><textarea class="textarea" data-det="${f.id}" data-s="${esc(s)}" placeholder="Contenuti, idee, cose da includere in “${esc(s)}”…">${esc(d[s]||'')}</textarea></div>`).join('') : `<div class="empty-note">Seleziona le sezioni qui sopra: comparirà uno spazio per descriverle.</div>`}</div>`);
+    }
+    case 'consent':
+      return `<div class="field span" data-field="${f.id}"><label class="consent"><input type="checkbox" data-k="${f.id}" ${v?'checked':''}><span>${esc(f.label)}</span></label><div class="err">Per inviare il brief è necessario il consenso.</div></div>`;
+  }
+  return '';
+}
+
+function otherInput(f){
+  if (!f.other) return '';
+  const v = A[f.id]; const on = f.multi ? (v||[]).includes('Altro') : v==='Altro';
+  return on ? `<input class="input" style="margin-top:6px" data-k="${f.id}_altro" placeholder="Specifica…" value="${esc(A[f.id+'_altro']||'')}">` : '';
+}
+
+/* ---------- Review ---------- */
+function fmt(f, v){
+  if (isEmpty(v)) return null;
+  if (f.type==='matrix') return Object.entries(v).map(([q,a])=>`${q}: ${a}`).join('\n');
+  if (f.type==='repeater'){ const r = v.filter(x=>x.url||x.nota).map(x=>`${x.url||'—'}${x.nota?` — ${x.nota}`:''}`); return r.length?r.join('\n'):null; }
+  if (f.type==='details'){ const r = Object.entries(v).filter(([,t])=>t&&t.trim()).map(([s,t])=>`${s}: ${t}`); return r.length?r.join('\n'):null; }
+  if (f.type==='consent') return v ? 'Sì' : null;
+  let out = Array.isArray(v) ? v.join(', ') : String(v);
+  if (f.other && A[f.id+'_altro']) out = out.replace('Altro', `Altro (${A[f.id+'_altro']})`);
+  return out;
+}
+const fieldLabel = f => f.label || ({materiali:'Materiali disponibili', contenuti:'Contenuti disponibili', tecnico:'Situazione tecnica'})[f.id] || f.id;
+
+function renderReview(){
+  return `<div class="review">${STEPS.slice(0,-1).map((st,k)=>{
+    const rows = flat(st).filter(f=>!f.group).map(f=>{ const val = fmt(f, A[f.id]); if (val==null) return '';
+      const dd = f.type==='colors' ? `<span class="dots">${A[f.id].map(c=>`<i style="background:${esc(c)}"></i>`).join('')}</span> ${esc(val)}` : esc(val);
+      return `<dt>${esc(fieldLabel(f))}</dt><dd>${dd}</dd>`; }).join('');
+    return `<div class="rv"><div class="rv-h"><h3>${esc(st.short)}</h3><button type="button" data-go="${k}">Modifica</button></div>${rows?`<dl>${rows}</dl>`:'<div class="none">Nessuna risposta in questa sezione.</div>'}</div>`;
+  }).join('')}</div>`;
+}
+
+function briefText(){
+  const d = new Date().toLocaleDateString('it-IT',{day:'2-digit',month:'long',year:'numeric'});
+  let t = `PROJECT BRIEF — ${A.attivita||'Nuovo cliente'}\nCompilato il ${d}\n`;
+  STEPS.slice(0,-1).forEach((st,k)=>{
+    const rows = flat(st).filter(f=>!f.group).map(f=>{ const v = fmt(f, A[f.id]); return v==null?null:`• ${fieldLabel(f)}\n  ${v.replace(/\n/g,'\n  ')}`; }).filter(Boolean);
+    t += `\n\n${String(k+1).padStart(2,'0')} — ${st.short.toUpperCase()}\n${'─'.repeat(32)}\n${rows.length?rows.join('\n'):'(nessuna risposta)'}`;
+  });
+  return t;
+}
+
+/* ---------- Done ---------- */
+function renderDone(){
+  const name = (A.referente||'').split(' ')[0];
+  const subject = `Project brief — ${A.attivita||'nuovo sito'}`;
+  const full = briefText();
+  const short = `Ciao,\n\nho compilato il brief per il sito di ${A.attivita||'la mia attività'}.\n\n[Il brief completo è stato copiato: incollalo qui sotto con Ctrl+V / Cmd+V, oppure tieni premuto e scegli "Incolla"]\n\n`;
+  const to = encodeURIComponent(CONFIG.ownerEmail), su = encodeURIComponent(subject);
+  const gmail = `https://mail.google.com/mail/?view=cm&fs=1&to=${to}&su=${su}&body=${encodeURIComponent(encodeURIComponent(full).length < 7000 ? full : short)}`;
+  const mail = `mailto:${CONFIG.ownerEmail}?subject=${su}&body=${encodeURIComponent(encodeURIComponent(full).length < 1800 ? full : short)}`;
+  const wa = CONFIG.whatsapp ? `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(`Ciao! Ho compilato il brief per il sito di ${A.attivita||'la mia attività'}. Te lo invio via email / te lo incollo qui sotto.`)}` : '';
+  const auto = state.autoSent;
+  return `<section class="step done-wrap">
+    <div class="done-ic">${icon('check')}</div>
+    <h1 class="title" style="margin-top:26px">Grazie${name?`, ${esc(name)}`:''}. <em>Ci siamo.</em></h1>
+    <p class="lede">${auto ? 'Il tuo brief ci è arrivato. Lo analizzeremo con cura e ti ricontatteremo a breve con una proposta su misura.' : 'Il tuo brief è pronto. Usa uno dei pulsanti qui sotto per inviarcelo: lo analizzeremo e ti ricontatteremo con una proposta su misura.'}</p>
+    <div class="send-grid">
+      ${auto?'':`<a class="card" data-mail href="${gmail}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit"><span class="ic">${icon('mail')}</span><span class="t">Invia con Gmail</span><span class="d">Apre Gmail con il messaggio già pronto</span></a>
+      <a class="card" data-mail href="${mail}" style="text-decoration:none;color:inherit"><span class="ic">${icon('send')}</span><span class="t">Invia con un’altra app</span><span class="d">Mail, Outlook o la tua app di posta</span></a>`}
+      <button type="button" class="card" id="copyBrief"><span class="ic">${icon('copy')}</span><span class="t">Copia il brief</span><span class="d">Da incollare in un’email o un messaggio</span></button>
+      ${wa?`<a class="card" href="${wa}" style="text-decoration:none;color:inherit"><span class="ic">${icon('phone')}</span><span class="t">Scrivici su WhatsApp</span><span class="d">Per qualsiasi domanda</span></a>`:''}
+      <button type="button" class="card" id="editAgain"><span class="ic">${icon('pen')}</span><span class="t">Modifica le risposte</span><span class="d">Torna al riepilogo</span></button>
+    </div>
+    ${auto?'':`<p class="addr">Se il pulsante email non si apre, copia il brief e invialo a <b>${esc(CONFIG.ownerEmail)}</b>.</p>`}
+    <div class="note" style="margin-top:28px">${icon('info')}<span>Se hai logo, foto o altri materiali, caricali in una cartella Google Drive o WeTransfer e inviaci il link insieme al brief.</span></div>
+  </section>`;
+}
+
+/* ---------- Interazioni ---------- */
+function bind(){
+  const stage = $('#stage');
+  document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{ const k=+b.dataset.go; if (state.submitted){ state.submitted=false; } goTo(k, true); });
+  const prev = $('#prev'), next = $('#next');
+  if (prev) prev.onclick = () => goTo(state.step-1);
+  if (next) next.onclick = () => { if (!validate()) return; if (state.step===STEPS.length-1) submit(); else goTo(state.step+1); };
+  const cb = $('#copyBrief'); if (cb) cb.onclick = () => copy(briefText());
+  document.querySelectorAll('[data-mail]').forEach(a => a.addEventListener('click', () => { copy(briefText(), true); }));
+  const ea = $('#editAgain'); if (ea) ea.onclick = () => { state.submitted=false; state.step=STEPS.length-1; save(); render(); };
+  if (!stage) return;
+
+  stage.addEventListener('input', e=>{
+    const t = e.target;
+    if (t.dataset.k){ A[t.dataset.k] = t.type==='checkbox' ? t.checked : t.value; clearErr(t); }
+    else if (t.dataset.rep){ const arr = A[t.dataset.rep] = (A[t.dataset.rep]&&A[t.dataset.rep].length)?A[t.dataset.rep]:[{}]; arr[+t.dataset.i] = arr[+t.dataset.i]||{}; arr[+t.dataset.i][t.dataset.sk] = t.value; }
+    else if (t.dataset.det){ const o = A[t.dataset.det] = A[t.dataset.det]||{}; o[t.dataset.s] = t.value; }
+    else if (t.dataset.col){ A[t.dataset.col][+t.dataset.i] = t.value; t.nextElementSibling.textContent = t.value.toUpperCase(); }
+    save();
+  });
+  stage.addEventListener('change', e=>{ const t=e.target; if (t.type==='checkbox' && t.dataset.k){ A[t.dataset.k]=t.checked; clearErr(t); save(); } });
+
+  stage.addEventListener('click', e=>{
+    const c = e.target.closest('[data-chip]');
+    if (c){
+      const id = c.dataset.chip, val = c.dataset.v, multi = c.dataset.multi==='1';
+      if (multi){ const arr = A[id] = A[id]||[]; const ix = arr.indexOf(val); ix>-1 ? arr.splice(ix,1) : arr.push(val); }
+      else A[id] = A[id]===val ? '' : val;
+      // aggiorna dipendenze
+      if (id==='obiettivi' && A.obiettivo_primario && !(A.obiettivi||[]).includes(A.obiettivo_primario) && A.obiettivo_primario!==A.obiettivi_altro) A.obiettivo_primario='';
+      save(); rerenderStep(); return;
+    }
+    const mx = e.target.closest('[data-mx]');
+    if (mx){ const o = A[mx.dataset.mx] = A[mx.dataset.mx]||{}; o[mx.dataset.q] = o[mx.dataset.q]===mx.dataset.v ? undefined : mx.dataset.v; if(!o[mx.dataset.q]) delete o[mx.dataset.q]; save();
+      mx.parentElement.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed', b.dataset.v===o[mx.dataset.q])); return; }
+    const ca = e.target.closest('[data-coladd]'); if (ca){ (A[ca.dataset.coladd]=A[ca.dataset.coladd]||[]).push('#24443A'); save(); rerenderStep(); return; }
+    const cr = e.target.closest('[data-colrm]'); if (cr){ A[cr.dataset.colrm].splice(+cr.dataset.i,1); save(); rerenderStep(); return; }
+    const ra = e.target.closest('[data-repadd]'); if (ra){ const arr = A[ra.dataset.repadd] = (A[ra.dataset.repadd]&&A[ra.dataset.repadd].length)?A[ra.dataset.repadd]:[{}]; arr.push({}); save(); rerenderStep(); return; }
+    const rr = e.target.closest('[data-reprm]'); if (rr){ A[rr.dataset.reprm].splice(+rr.dataset.i,1); save(); rerenderStep(); return; }
+  });
+}
+
+function rerenderStep(){
+  const stage = $('#stage'); const y = window.scrollY;
+  const active = document.activeElement && document.activeElement.dataset ? document.activeElement : null;
+  const st = STEPS[state.step];
+  const tmp = document.createElement('div'); tmp.innerHTML = renderStep(st, state.step);
+  const sec = tmp.firstElementChild; sec.style.animation = 'none';
+  stage.replaceChildren(sec);
+  window.scrollTo(0, y);
+}
+
+function goTo(k, fromNav){
+  if (k<0 || k>=STEPS.length) return;
+  if (!state.visited.includes(state.step)) state.visited.push(state.step);
+  const sec = $('.step');
+  const go = () => { state.step = k; if (!state.visited.includes(k)) state.visited.push(k); save(); render(); window.scrollTo({top:0}); const h = $('#h'); if (h){ h.setAttribute('tabindex','-1'); h.focus({preventScroll:true}); } };
+  if (sec){ sec.classList.add('out'); setTimeout(go, 200); } else go();
+}
+
+function validate(){
+  const st = STEPS[state.step]; let first = null;
+  flat(st).forEach(f=>{
+    const el = document.querySelector(`[data-field="${f.id}"]`); if (!el) return;
+    let bad = f.req && isEmpty(A[f.id]);
+    if (!bad && f.type==='email' && A[f.id]) bad = !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(A[f.id].trim());
+    if (!bad && f.type==='piva' && A[f.id]) bad = !/^(IT)?\d{11}$/i.test(A[f.id].replace(/\s/g,''));
+    el.classList.toggle('invalid', !!bad);
+    if (bad && !first) first = el;
+  });
+  if (first){ first.scrollIntoView({behavior:'smooth', block:'center'}); const i = first.querySelector('input,textarea,button'); if (i) setTimeout(()=>i.focus({preventScroll:true}),350); toast('Completa i campi evidenziati'); return false; }
+  return true;
+}
+function clearErr(t){ const f = t.closest('[data-field]'); if (f) f.classList.remove('invalid'); }
+
+async function submit(){
+  const btn = $('#next'); btn.disabled = true; btn.innerHTML = 'Invio in corso…';
+  state.autoSent = false;
+  if (CONFIG.web3formsKey){
+    try{
+      const ctrl = new AbortController(); const to = setTimeout(()=>ctrl.abort(), 12000);
+      const r = await fetch('https://api.web3forms.com/submit', {method:'POST', signal:ctrl.signal, headers:{'Content-Type':'application/json',Accept:'application/json'},
+        body: JSON.stringify({access_key:CONFIG.web3formsKey, subject:`Nuovo project brief — ${A.attivita||''}`, from_name:A.referente||'Cliente', replyto:A.email||'', brief:briefText(), dati_json:JSON.stringify(A)})});
+      clearTimeout(to);
+      const j = await r.json(); state.autoSent = !!j.success;
+    }catch(e){ state.autoSent = false; }
+  } else if (CONFIG.autoSend && CONFIG.ownerEmail){
+    try{
+      const ctrl = new AbortController(); const to = setTimeout(()=>ctrl.abort(), 12000);
+      const r = await fetch(`https://formsubmit.co/ajax/${encodeURIComponent(CONFIG.formsubmitId || CONFIG.ownerEmail)}`, {method:'POST', signal:ctrl.signal, headers:{'Content-Type':'application/json',Accept:'application/json'},
+        body: JSON.stringify({_subject:`Nuovo project brief — ${A.attivita||''}`, _template:'box', _captcha:'false', _replyto:A.email||'', Attivita:A.attivita||'', Referente:A.referente||'', Email:A.email||'', Telefono:A.telefono||'', Brief:briefText()})});
+      clearTimeout(to);
+      const j = await r.json(); state.autoSent = j.success === true || j.success === 'true';
+    }catch(e){ state.autoSent = false; }
+  }
+  state.submitted = true; save(); render(); window.scrollTo({top:0});
+}
+
+async function copy(text, quiet){
+  try{ await navigator.clipboard.writeText(text); toast(quiet ? 'Brief copiato: se il messaggio è vuoto, incollalo' : 'Brief copiato negli appunti'); }
+  catch(e){
+    const ta = document.createElement('textarea'); ta.value = text; ta.style.position='fixed'; ta.style.opacity='0'; document.body.appendChild(ta); ta.select();
+    let ok=false; try{ ok = document.execCommand('copy'); }catch(_){}
+    ta.remove(); toast(ok ? 'Brief copiato negli appunti' : 'Copia non riuscita: seleziona il testo manualmente');
+  }
+}
+
+let toastT;
+function toast(m){ const t = $('#toast'); t.textContent = m; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(()=>t.classList.remove('show'), 2400); }
+
+function openReset(){
+  const box = document.createElement('div');
+  box.style.cssText = 'position:fixed;inset:0;background:rgba(23,22,15,.35);display:grid;place-items:center;z-index:30;padding:20px';
+  box.innerHTML = `<div style="background:var(--surface);border-radius:18px;padding:26px;max-width:380px;box-shadow:0 30px 60px -20px rgba(0,0,0,.35)"><h3 style="font-family:var(--serif);font-weight:400;font-size:26px;margin-bottom:8px">Ricominciare da capo?</h3><p style="color:var(--ink-2);font-size:15px;margin-bottom:20px">Tutte le risposte salvate su questo dispositivo verranno cancellate.</p><div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn btn-ghost" data-no>Annulla</button><button class="btn btn-primary" style="margin-left:0" data-yes>Cancella e ricomincia</button></div></div>`;
+  document.body.appendChild(box);
+  box.querySelector('[data-no]').onclick = () => box.remove();
+  box.onclick = e => { if (e.target===box) box.remove(); };
+  box.querySelector('[data-yes]').onclick = () => { try{ localStorage.removeItem(CONFIG.storageKey); }catch(e){} for (const k in A) delete A[k]; state.step=0; state.visited=[]; state.submitted=false; state.started=true; box.remove(); save(); render(); };
+}
+
+document.addEventListener('keydown', e=>{
+  if (!state.started || state.submitted) return;
+  if (e.key==='Enter' && (e.metaKey||e.ctrlKey)){ e.preventDefault(); $('#next') && $('#next').click(); }
+});
+
+render();
+</script>
+</body>
+</html>
