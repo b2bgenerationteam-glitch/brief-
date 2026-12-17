@@ -750,7 +750,7 @@ function validate(){
   const st = STEPS[state.step]; let first = null;
   flat(st).forEach(f=>{
     const el = document.querySelector(`[data-field="${f.id}"]`); if (!el) return;
-    let bad = f.req && isEmpty(A[f.id]);
+    let bad = f.req && (f.type==='consent' ? A[f.id]!==true : isEmpty(A[f.id]));
     if (!bad && f.type==='email' && A[f.id]) bad = !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(A[f.id].trim());
     if (!bad && f.type==='piva' && A[f.id]) bad = !/^(IT)?\d{11}$/i.test(A[f.id].replace(/\s/g,''));
     el.classList.toggle('invalid', !!bad);
@@ -762,6 +762,7 @@ function validate(){
 function clearErr(t){ const f = t.closest('[data-field]'); if (f) f.classList.remove('invalid'); }
 
 async function submit(){
+  if (A.privacy !== true){ state.step = STEPS.length-1; render(); validate(); return; }
   const btn = $('#next'); btn.disabled = true; btn.innerHTML = 'Invio in corso…';
   state.autoSent = false;
   if (CONFIG.web3formsKey){
