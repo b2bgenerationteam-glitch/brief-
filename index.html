@@ -27,7 +27,8 @@ a{color:var(--accent)}
 .app{display:grid;grid-template-columns:300px 1fr;min-height:100vh}
 .rail{position:sticky;top:0;height:100vh;padding:36px 28px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:28px;background:var(--bg)}
 .brand{display:flex;align-items:center;gap:10px;font-weight:500;letter-spacing:-.01em}
-.brand-mark{width:30px;height:30px;border-radius:9px;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-family:var(--serif);font-size:19px;font-style:italic}
+.brand-mark{min-width:30px;height:30px;padding:0 7px;border-radius:9px;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-size:13px;font-weight:800;letter-spacing:.02em}
+.brand>div:last-child{font-weight:700;letter-spacing:-.015em}
 .brand small{display:block;color:var(--muted);font-size:12px;font-weight:400}
 .steps{list-style:none;display:flex;flex-direction:column;gap:2px;overflow:auto;margin:0 -8px;padding:0 8px}
 .steps button{width:100%;display:flex;align-items:center;gap:12px;padding:9px 10px;border-radius:10px;text-align:left;font-size:14px;color:var(--ink-2);transition:background .2s}
@@ -248,8 +249,9 @@ h1.title em{font-style:italic;color:var(--accent)}
    CONFIGURAZIONE — modifica questi valori prima di inviare il link
    ========================================================= */
 const CONFIG = {
-  agencyName:  "Studio Web",                 // nome che appare in alto
-  agencyTagline: "Web design & landing page",
+  agencyName:  "B2B Generation",             // nome che appare in alto
+  agencyMark:  "B2B",                       // sigla nel quadratino del logo
+  agencyTagline: "Siti web su misura per aziende",
   ownerEmail:  "b2bgeneration.team@gmail.com",   // dove ricevere i brief via email
   autoSend:    true,                         // invio automatico all'email qui sopra (via FormSubmit, gratuito)
   formsubmitId: "",                          // facoltativo: codice alias FormSubmit da usare al posto dell'email
@@ -498,7 +500,7 @@ function render(){
 function renderWelcome(){
   root.innerHTML = `
   <div class="welcome"><div class="welcome-in">
-    <div class="brand"><div class="brand-mark">${esc(CONFIG.agencyName[0])}</div><div>${esc(CONFIG.agencyName)}<small>${esc(CONFIG.agencyTagline)}</small></div></div>
+    <div class="brand"><div class="brand-mark">${esc(CONFIG.agencyMark||CONFIG.agencyName[0])}</div><div>${esc(CONFIG.agencyName)}<small>${esc(CONFIG.agencyTagline)}</small></div></div>
     <h1>Diamo forma al tuo<br>nuovo <em>sito web</em>.</h1>
     <p class="lede">Questo breve percorso ci aiuta a conoscere la tua attività, i tuoi obiettivi e il tuo gusto. Con queste informazioni progetteremo un sito su misura, pensato per portarti risultati concreti.</p>
     <div class="meta">
@@ -527,7 +529,7 @@ function renderShell(customStage){
   root.innerHTML = `
   <div class="app">
     <aside class="rail">
-      <div class="brand"><div class="brand-mark">${esc(CONFIG.agencyName[0])}</div><div>${esc(CONFIG.agencyName)}<small>Project brief</small></div></div>
+      <div class="brand"><div class="brand-mark">${esc(CONFIG.agencyMark||CONFIG.agencyName[0])}</div><div>${esc(CONFIG.agencyName)}<small>Project brief</small></div></div>
       <ol class="steps">${STEPS.map((s,k)=>`<li><button data-go="${k}" class="${stepDone(k)||(state.submitted)?'done':''}" ${k===i&&!state.submitted?'aria-current="step"':''}><span class="n">${(stepDone(k)||state.submitted)?icon('check'):k+1}</span>${esc(s.short)}</button></li>`).join('')}</ol>
       <div class="rail-foot"><span class="save-dot">Risposte salvate su questo dispositivo</span><span>Puoi chiudere e riprendere in qualsiasi momento.</span></div>
     </aside>
