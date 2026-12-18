@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Prenota il tuo tavolo – Tenuta ai Colli</title>
+<meta name="claude:search" content="Demo cliccabile di un sistema di prenotazione per serate di degustazione in un'azienda agricola biologica. I clienti scelgono la serata, vedono menù, prezzo e posti, indicano persone, tavolo ed esigenze alimentari e poi gestiscono la prenotazione da un link personale. Un'area riservata permette di gestire serate, prenotazioni, capienze, notifiche e un riepilogo stampabile per la cucina. Stile verde salvia e crema, simile a un sistema di prenotazione tavoli.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Parisienne&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--sage:#bcd0bc;--sage2:#eef4ee;--forest:#1c4c35;--forest2:#163d2b;--cream:#f6f4f0;--tortora:#b6a59a;--ink:#222;--grey:#6b6b6b;--line:#e4e1da;--white:#fff;--soft:#f1f1f1;--warn:#b45a1e;--red:#a3341f}
+:root[data-theme=dark]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;background:var(--cream);color:var(--ink);font:16px/1.6 Montserrat,system-ui,sans-serif;overflow-x:clip}
+a{color:var(--forest)}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--forest);outline-offset:2px}
+.wrap{max-width:1140px;margin:0 auto;padding:0 16px}
+[hidden]{display:none!important}
+h1,h2,h3{line-height:1.2}
+
+/* barra demo */
+.demo{background:var(--ink);color:#ddd;font-size:13px;padding:8px 0}
+.demo .wrap{display:flex;gap:8px 12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs a{color:#fff;text-decoration:none;padding:6px 12px;border-radius:99px;border:1px solid #555;font-weight:600;min-height:36px;display:inline-flex;align-items:center}
+.tabs a[aria-current=page]{background:var(--sage);color:var(--forest);border-color:var(--sage)}
+
+/* header come il sito */
+header.top{background:var(--white)}
+.hm{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;padding-block:14px}
+.soc{display:flex;gap:6px}
+.soc a{width:32px;height:32px;border:2px solid #c0c0c0;border-radius:50%;display:grid;place-items:center;color:#c0c0c0}
+.soc a:hover{border-color:var(--forest);color:var(--forest)}
+.soc svg{width:15px;height:15px;fill:currentColor}
+.logo{display:block;line-height:0}
+.logo svg{width:150px;height:auto;fill:var(--tortora)}
+.tels{justify-self:end;display:grid;gap:8px;font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:#777}
+.tels div{display:flex;align-items:center;gap:6px;justify-content:flex-end}
+.tels b{background:var(--soft);color:#222;padding:2px 7px;font-weight:500;letter-spacing:0}
+.tels svg{width:11px;height:11px;fill:#777}
+nav.main{background:var(--soft);position:sticky;top:0;z-index:5}
+nav.main .wrap{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px 26px;padding-block:10px;min-height:56px}
+nav.main a{font-size:12.8px;font-weight:500;text-transform:uppercase;letter-spacing:.02em;color:rgba(18,18,18,.85);text-decoration:none;padding:10px 0}
+nav.main a:hover{color:var(--forest)}
+nav.main a.on{color:var(--forest);border-bottom:2px solid var(--forest);padding-bottom:6px}
+nav.main a.cta{background:var(--forest);color:#fff;padding:10px 16px;font-weight:700;letter-spacing:.06em;border:0}
+nav.main a.cta:hover{background:var(--forest2)}
+nav.main a.mob{display:none}
+.smt{display:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--forest);color:#fff;border:2px solid var(--forest);border-radius:0;padding:10px 20px;min-height:46px;font-weight:700;font-size:13px;letter-spacing:.06em;text-transform:uppercase;text-decoration:none;text-align:center}
+.btn:hover{background:var(--forest2);border-color:var(--forest2)}
+.btn[disabled]{background:transparent;border-color:#c0c0c0;color:#999;cursor:not-allowed}
+.btn.ghost{background:transparent;color:var(--forest);border:2px solid var(--forest)}
+.btn.ghost:hover{background:var(--forest);color:#fff}
+.btn.danger{background:transparent;color:var(--red);border:2px solid var(--red)}
+.btn.small{min-height:40px;padding:6px 12px;font-size:11.5px}
+.btn.big{min-height:52px;padding:12px 30px;font-size:14px}
+.link{background:none;border:0;color:var(--forest);text-decoration:underline;padding:8px 4px;font-size:14px;min-height:40px}
+.link.red{color:var(--red)}
+
+/* hero come la home del sito */
+.hero{position:relative;background:#2f4a36 url(hero.jpg) center 60%/cover no-repeat;color:var(--cream);text-align:center}
+.hero::before{content:"";position:absolute;inset:0;background:rgba(30,42,31,.285)}
+.hero .wrap{position:relative;padding-block:56px 64px;min-height:440px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+.hero .hlogo{width:200px;height:auto;fill:var(--cream);opacity:.95}
+.hero h1{font-weight:500;font-size:clamp(24px,5vw,40px);letter-spacing:clamp(6px,1.6vw,20px);text-transform:uppercase;margin:8px 0 0;padding-bottom:14px;border-bottom:2px solid var(--cream);color:var(--cream);text-shadow:0 1px 12px rgba(0,0,0,.25)}
+.hero p{margin:6px auto 16px;max-width:560px;font-size:16px;color:var(--cream);text-shadow:0 1px 8px rgba(0,0,0,.35)}
+.hero .btn{background:transparent;border:1px solid var(--cream);color:var(--cream);font-weight:500;letter-spacing:.45em;padding:10px 22px 10px 32px;font-size:14px}
+.hero .btn:hover{background:var(--cream);color:var(--forest)}
+.st{font-size:15px;font-weight:500;letter-spacing:15px;color:#222;text-align:center;margin:0;text-transform:uppercase}
+.sst{font-size:20px;font-weight:500;letter-spacing:8px;color:#555;text-align:center;margin:10px 0 8px}
+
+/* serate */
+main.pub{padding:44px 0 60px;background:var(--white)}
+.sec-h{display:flex;justify-content:space-between;align-items:end;gap:8px 16px;flex-wrap:wrap;margin-bottom:16px}
+.sec-h h2{margin:0;font-weight:600;font-size:22px;color:var(--forest)}
+.pubh{margin-bottom:26px}
+.note{font-size:13px;color:var(--grey)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:18px}
+.card{background:var(--cream);border:0;border-radius:0;display:flex;flex-direction:column;overflow:hidden}
+.date{background:var(--sage);color:var(--forest);padding:14px 18px;display:flex;gap:14px;align-items:center;justify-content:space-between}
+.date .dd{display:flex;gap:12px;align-items:center}
+.date .d{font-size:36px;font-weight:700;line-height:1}
+.date .m{font-size:12px;text-transform:uppercase;letter-spacing:.1em;font-weight:600;line-height:1.35}
+.card .body{padding:16px 18px 18px;display:flex;flex-direction:column;gap:12px;flex:1}
+.card h3{margin:0;font-size:20px;font-weight:500;color:var(--forest)}
+.facts{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:#777}
+.facts b{color:var(--forest)}
+.menu{list-style:none;margin:0;padding:12px 0;border-block:1px solid #e2ded5;font-size:14px}
+.menu li{padding:3px 0;color:#555}
+.menu li span{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:#8f7d71;font-weight:600}
+.card .btn{margin-top:auto}
+.pill{display:inline-block;font-size:12px;font-weight:700;padding:4px 10px;border-radius:99px;background:var(--white);color:var(--forest);white-space:nowrap}
+.pill.low{background:#fbe7d6;color:#8a3a10}
+.pill.out{background:#3a3a3a;color:#fff}
+.pill.off{background:#e9e9e9;color:#555}
+.bar{height:6px;background:var(--soft);border-radius:9px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--forest)}
+.card.out .date{background:#e6e6e6;color:#666}
+
+/* dialog */
+dialog{border:0;padding:0;border-radius:0;width:min(580px,calc(100% - 16px));max-height:calc(100% - 16px);background:var(--white);color:var(--ink)}
+dialog::backdrop{background:rgba(28,76,53,.55)}
+.dlg-h{background:var(--forest);color:var(--cream);padding:16px 20px;display:flex;justify-content:space-between;gap:12px;align-items:start;position:sticky;top:0;z-index:1}
+.dlg-h h3{margin:0;font-size:18px;font-weight:600}
+.dlg-h p{margin:2px 0 0;font-size:14px;color:var(--sage)}
+.x{background:none;border:0;color:#fff;font-size:28px;line-height:1;width:44px;height:44px;margin:-10px -12px 0 0;flex:none}
+.dlg-b{padding:18px 20px 22px;display:grid;gap:18px}
+.prog{display:flex;gap:6px}
+.prog i{flex:1;height:4px;border-radius:4px;background:var(--soft)}
+.prog i.on{background:var(--forest)}
+.step{font-size:12px;text-transform:uppercase;letter-spacing:.1em;font-weight:700;color:#8f7d71;margin:0 0 8px}
+.stepper{display:flex;align-items:center;gap:12px}
+.stepper button{width:44px;height:44px;border-radius:50%;border:1px solid var(--forest);background:#fff;color:var(--forest);font-size:22px;font-weight:600;line-height:1;flex:none}
+.stepper button:disabled{opacity:.35;cursor:not-allowed}
+.stepper output{font-size:24px;font-weight:700;min-width:2ch;text-align:center}
+.srow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}
+.srow .lb{font-size:15px}
+.srow .lb small{display:block;color:var(--grey);font-size:13px}
+.srow .stepper output{font-size:19px}
+.opts{display:grid;gap:10px}
+.opt{display:flex;gap:12px;align-items:center;border:1px solid var(--line);border-radius:0;padding:12px 14px;cursor:pointer}
+.opt:has(input:checked){border-color:var(--forest);background:var(--sage2)}
+.opt:has(input:disabled){opacity:.5;cursor:not-allowed}
+.opt input{width:20px;height:20px;accent-color:var(--forest);flex:none}
+.opt small{display:block;color:var(--grey);font-size:13px}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px}
+label.f{display:grid;gap:4px;font-size:13px;font-weight:600;color:#444}
+label.f.wide{grid-column:1/-1}
+label.f small{font-weight:400;color:var(--grey)}
+input[type=text],input[type=tel],input[type=email],input[type=date],input[type=time],input[type=number],input[type=password],input[type=search],select,textarea{width:100%;border:1px solid #ddd;border-radius:0;box-shadow:inset 0 1px 2px rgba(0,0,0,.08);padding:10px 12px;background:#fff;min-height:46px}
+textarea{min-height:80px;resize:vertical}
+.check{display:flex;gap:10px;font-size:14px;color:#444;align-items:start;cursor:pointer}
+.check input{width:20px;height:20px;accent-color:var(--forest);flex:none;margin-top:2px}
+.err{color:var(--red);font-size:14px;font-weight:600;margin:0}
+.navb{display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap}
+.navb .btn{flex:1 1 160px}
+.sum{background:var(--cream);border-radius:0;padding:14px 16px;font-size:14px}
+.sum dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0}
+.sum dt{color:var(--grey)}
+.sum dd{margin:0;font-weight:600}
+.ok{text-align:center}
+.tick{width:60px;height:60px;border-radius:50%;background:var(--sage);color:var(--forest);font-size:32px;display:grid;place-items:center;margin:0 auto 8px}
+.mail{border:1px dashed var(--tortora);border-radius:0;padding:14px 16px;text-align:left;font-size:14px;background:#fffdfa}
+.mail .tag{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#8f7d71;font-weight:700}
+
+/* gestisci */
+.manage{padding:32px 0 56px}
+.panel{background:var(--white);border:1px solid var(--line);border-radius:0;max-width:620px;margin:0 auto;overflow:hidden}
+.panel .dlg-h{position:static}
+.info{background:var(--sage2);border-radius:0;padding:10px 14px;font-size:14px;color:var(--forest)}
+.info.warn{background:#fbe7d6;color:#7a3410}
+
+/* area riservata */
+.admin{padding:24px 0 56px}
+.login{max-width:420px;margin:40px auto;background:var(--white);border:1px solid var(--line);border-radius:0;padding:24px;display:grid;gap:14px}
+.login h2{margin:0;color:var(--forest)}
+.anav{display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--line);margin-bottom:20px}
+.anav button{background:none;border:0;border-bottom:3px solid transparent;padding:10px 12px;font-weight:600;color:var(--grey);min-height:44px}
+.anav button[aria-selected=true]{color:var(--forest);border-color:var(--forest)}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.toolbar .grow{flex:1 1 240px;max-width:420px}
+.ev{background:var(--white);border:1px solid var(--line);border-radius:0;margin-bottom:12px}
+.ev-h{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 18px;align-items:center;padding:14px 16px}
+.ev-h h3{margin:0 0 4px;font-size:16px}
+.ev-h .sub{font-size:13px;color:var(--grey)}
+.cov{text-align:right}
+.cov b{font-size:24px;color:var(--forest);line-height:1}
+.cov span{display:block;font-size:12px;color:var(--grey)}
+.ev .bar{margin:0 16px}
+.acts{display:flex;gap:6px;flex-wrap:wrap;padding:12px 16px 14px}
+.ev.sel{border-color:var(--forest);box-shadow:0 0 0 1px var(--forest)}
+.det{background:var(--white);border:1px solid var(--line);border-radius:0;margin:20px 0}
+.det-h{padding:16px;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:10px 16px;justify-content:space-between;align-items:center}
+.det-h h3{margin:0;color:var(--forest)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr));gap:10px;padding:14px 16px}
+.kpi{background:var(--cream);border-radius:0;padding:10px 12px}
+.kpi b{display:block;font-size:24px;color:var(--forest);line-height:1.1}
+.kpi span{font-size:12px;color:var(--grey)}
+.sub-tabs{display:flex;gap:6px;padding:0 16px;flex-wrap:wrap}
+.sub-tabs button{border:1px solid var(--line);background:var(--white);border-radius:99px;padding:6px 14px;min-height:40px;font-weight:600;font-size:14px}
+.sub-tabs button[aria-selected=true]{background:var(--forest);color:#fff;border-color:var(--forest)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:9px 16px;border-top:1px solid var(--line);vertical-align:top}
+th{font-size:12px;color:var(--grey);font-weight:600}
+td .nb{color:#8a3a10;font-weight:600}
+tr.cancel td{color:#999;text-decoration:line-through}
+tr.cancel td:last-child{text-decoration:none}
+tr.flash td{background:#fff6cf}
+.src{font-size:11px;font-weight:700;padding:2px 7px;border-radius:99px;background:var(--soft);color:#555;white-space:nowrap}
+.empty{padding:14px 16px;color:var(--grey);font-size:14px}
+.kitchen{padding:6px 16px 16px}
+.kitchen h4{margin:16px 0 6px;font-size:14px;color:var(--forest)}
+.kitchen ul{margin:0;padding-left:18px;font-size:14px}
+.kitchen li{padding:2px 0}
+.kitchen li button{background:none;border:0;color:var(--forest);text-decoration:underline;padding:0 2px;font-size:14px;min-height:0}
+.ph{display:none}
+.set{background:var(--white);border:1px solid var(--line);border-radius:0;padding:18px;margin-bottom:16px;display:grid;gap:14px}
+.set h3{margin:0;color:var(--forest);font-size:17px}
+.zrow{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,2fr) 90px auto;gap:8px;align-items:end}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--forest);color:#fff;padding:12px 18px;border-radius:6px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:20;max-width:calc(100% - 32px)}
+.toast.on{opacity:1}
+.sim{font-size:12px;color:#8f7d71;font-style:italic}
+
+footer{background:var(--white);color:#222;font-size:14px;border-top:1px solid #ececec}
+footer .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:24px;padding-block:34px}
+footer h4{margin:0 0 10px;font-size:15px;font-weight:600;text-transform:uppercase;letter-spacing:.02em}
+footer p{margin:0 0 10px;line-height:1.5}
+footer a{color:#222}
+.absf{background:#5b5b5b;color:rgba(255,255,255,.6);font-size:13px;padding:12px 0}
+
+@media(max-width:640px){
+ .hm{grid-template-columns:1fr;justify-items:center;padding-block:10px}
+ .soc,.tels{display:none}
+ .logo svg{width:120px}
+ nav.main .wrap{justify-content:space-between;min-height:52px}
+ nav.main a:not(.cta):not(.mob){display:none}
+ nav.main a.mob{display:inline}
+ .lgt{display:none}.smt{display:inline}
+ .hero .wrap{min-height:360px;padding-block:36px 44px}
+ .hero .hlogo{width:150px}
+ .st{letter-spacing:8px}.sst{letter-spacing:3px;font-size:17px}
+ .ev-h{grid-template-columns:1fr}
+ .cov{text-align:left}
+ .zrow{grid-template-columns:1fr 1fr}
+}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-top:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:2px 16px;padding-inline-start:calc(7.5em + 16px);text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;white-space:normal;color:var(--grey);font-size:12px}.stack td:empty{display:none}}
+@media print{
+ body{background:#fff}
+ body.pp *{visibility:hidden}
+ body.pp .pt,body.pp .pt *{visibility:visible}
+ body.pp .pt{position:absolute;left:0;top:0;width:100%}
+ .pt .noprint{display:none}
+ .pt .ph{display:block;font-size:18px;font-weight:700;padding:0 16px 8px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<div class="demo">
+  <div class="wrap">
+    <span>Demo di B2B Generation · dati di esempio · email, salvataggio e stampa sono simulati</span>
+    <nav class="tabs" aria-label="Viste della demo">
+      <a href="#prenota" id="t-pub">Pagina clienti</a>
+      <a href="#gestisci-DEMO7K2Q" id="t-man">Link del cliente</a>
+      <a href="#area-riservata" id="t-adm">Area di Laura</a>
+    </nav>
+  </div>
+</div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="lg" viewBox="45.7 261.6 881.4 455.3"><path d="M290.65,635.38a3.63,3.63,0,0,1,1.44-1.69c.56-.3,1-.13,1.38.53l.15.28q-8.07,20-14.5,31.24t-14.28,15.52q-6.31,3.420-9.66-2.76-4.92-9.12-.86-23.750t10.38-18q3.51-1.9,5.63,2,3.48,8.1-10.94,32.77l.76,1.4q2.5,4.64,7.340,2t8.72-8.89a157.64,157.64,0,0,0,12.52-25.82ZM263.4,643q-3.09,1.68-5.12,9.49a30.37,30.37,0,0,0-.15,15.32,69.66,69.66,0,0,0,6.7-14.78q2.16-7.06,1.14-9C265.29,642.83,264.43,642.48,263.4,643Z"/><path d="M348,604.91q-16.26,40.73-23.28,44.51-4.08,2.21-5.89-1.16t-1.31-9.64a94.52,94.52,0,0,1,1.59-11.47c.72-3.48,1-5.45.7-5.920s-.51-.62-.8-.47q-8.34,15.76-9.74,19t-4.51,10.79q-3.12,7.49-4.19,9.52a7.33,7.33,0,0,1-3,3.1c-1.32.71-2.27.5-2.88-.62q-1.07-2,1.18-16.61,2-14.47,1.28-15.75c-.1-.18-.31-.19-.64,0s-2.83,5.22-7.51,15.13l-1.7-1.81q5.64-13.38,7.93-17.53t4.47-5.32a2.16,2.16,0,0,1,3.32.93q.75,1.41-1.75,15.73t-2.08,15.1c.27.51.57.68.9.5s3.63-6.82,9.9-20,10.52-20.29,12.77-21.51a3.29,3.29,0,0,1,2.31-.25,2.33,2.33,0,0,1,1.71,1q.92,1.68-1.41,15.18t-1.63,14.76c.46.85,1.26,1,2.44.32s3-3.25,5.46-7.85A243.7,243.7,0,0,0,343.31,610l1.73-4.19a3.63,3.63,0,0,1,1.44-1.69.85.85,0,0,1,1.3.38Z"/><path d="M359.39,626q-1.14-2.1-.92-6.57a32.59,32.59,0,0,0,0-5.11c-.11-.42-.3-.56-.58-.41s-.54.63-.78,1.42-2,4.3-5.37,10.52-6,9.87-8,10.93c-1.31.71-2.42.23-3.33-1.46s-.64-7.45.8-17.3,3.25-15.36,5.4-16.53a2.15,2.15,0,0,1,1.67-.09,2.07,2.07,0,0,1,1.17.64q.18.36-2.56,12.55t-1.47,14.57a.57.57,0,0,0,.87.26Q349,627.94,354,616a157.3,157.3,0,0,0,6.57-17.89q1.59-5.94,3.7-7.08c1.4-.76,2.43-.52,3.09.69a4.19,4.19,0,0,1,.37,2.7c-.16,1.06-.48,3-1,5.71s-1,5.33-1.36,7.72q-1.68,10-.73,11.73c.63,1.18,1.44,1.49,2.42,1s2.68-3.14,5.1-7.840Q379.05,599.92,384,588l1.72-4.19a3.57,3.57,0,0,1,1.31-1.62c.46-.25.85-.09,1.15.47l.23.42c.37-.2-1,3.21-4.17,10.24s-6.68,14.25-10.59,21.68-6.65,11.58-8.24,12.44C362.72,628.88,360.7,628.4,359.39,626Z"/><path d="M253,518.91q-9.56,32-13.64,95.07-1.64,23.26-3.73,45.2-4.68,48.36-19.75,56.5-5.51,3-8.09-1.81t-1.93-13.31q.56-8.2,2.8-9.42l.21-.1c1.76-1,3.2-.42,4.3,1.62l1.28,4.31c.37.68.82.87,1.36.58q10.8-5.840,12.88-63.85.81-23.34,4.68-54.67t11.12-53.94m3-9"/><path d="M441.61,506.94,421,516.81q-12.36,6.69-24,14.27l2.22,2.43q.84,1.54-2.78,16.65t-6.26,32.05q-2.64,16.93.48,22.69c.81,1.5,1.75,2,2.83,1.37s2.82-3.22,5.24-7.91q6.87-12.79,11.85-24.73l1.72-4.2a3.47,3.47,0,0,1,1.3-1.61c.47-.25.86-.1,1.16.46l.23.42q.56-.3-4.17,10.24T400.2,600.63q-5.85,11.14-8.24,12.44c-2.71,1.47-4.73,1-6-1.45q-2.9-5.34-2-18a180.65,180.65,0,0,1,3.46-24.81q2.56-12.18,4.93-23.080t2-12.88q-14.69,9.75-21.9,16.2l-2.51,2.07c-.7.5-.69,1.41,0,2.72.3.56-.2,1.2-1.51,1.9a18.82,18.820,0,0,1-5.34,1.71q-3.36.64-4.28-1c-.61-1.13-.08-2.38,1.59-3.77q18.81-14.88,27.09-20.36t11-7.24c1.84-1.18,4.78-2.92,8.79-5.21s6.74-3.82,8.14-4.58q6.17-3.71,14.66-8.29t10.69-4.88a3,3,0,0,1,3.27,1.68Q444.85,505.2,441.61,506.94Z"/><path d="M430,568.37c-.57.3-1,.24-1.19-.18a2.52,2.52,0,0,1,.19-2q2.58-6.28.91-9.38-1.06-2-4.72-.35Q419,560,415.05,573.74T413.56,592c.56,1,1.42,1.230,2.59.6s2.31-2.27,3.41-4.93q1.76-3.12,5.42-13.81a5.38,5.38,0,0,1,2.31-3.43c1.31-.71,2.3-.45,3,.76a1.73,1.73,0,0,1,.18,1.35c-.13.44-.33,1.3-.59,2.59s-.48,2.47-.64,3.52c-.37,3.35-.35,5.39.05,6.14,1,1.87,2.27,2.4,3.77,1.59q2.94-1.59,8.17-11.4t9-18.92l3.85-9a3.76,3.76,0,0,1,1.45-1.69c.56-.3,1-.13,1.37.53l.16.28a288.73,288.73,0,0,1-13.55,29.46Q435.78,590.1,432,592.15q-4.5,2.43-7.07-2.34a5.89,5.89,0,0,1-.72-2.34,4.56,4.56,0,0,0-.34-1.63.63.63,0,0,0-.58-.41q-.42.23-3.36,6.71t-6.65,8.5q-3.72,2-5.85-1.92T407,585.28a60.87,60.87,0,0,1,7.54-19.77q5.88-10.26,14.31-14.81a6.15,6.15,0,0,1,3.83-.81,4,4,0,0,1,3,2.3c.73,1.36.48,4.13-.77,8.31S432,567.3,430,568.37Z"/><path d="M500.2,530.42c-.56.3-1,.24-1.19-.18a2.61,2.61,0,0,1,.19-2q2.58-6.29.91-9.38c-.7-1.31-2.28-1.42-4.72-.35q-6.24,3.56-10.16,17.29T483.75,554c.55,1,1.41,1.23,2.59.6s2.3-2.27,3.41-4.93q1.75-3.12,5.41-13.81a5.39,5.39,0,0,1,2.32-3.43c1.31-.71,2.29-.45,2.95.76a1.74,1.74,0,0,1,.19,1.35c-.13.44-.33,1.3-.6,2.59s-.48,2.47-.64,3.52c-.36,3.35-.35,5.39.06,6.14q1.51,2.81,3.76,1.59,3-1.59,8.17-11.4t9-18.92l3.85-9a3.64,3.64,0,0,1,1.45-1.69c.56-.3,1-.13,1.37.53l.15.28a286.59,286.59,0,0,1-13.55,29.46Q506,552.15,502.17,554.2q-4.49,2.43-7.07-2.34a6.24,6.24,0,0,1-.72-2.34,4.86,4.86,0,0,0-.33-1.63.64.64,0,0,0-.59-.41q-.42.22-3.35,6.71t-6.66,8.5q-3.72,2-5.84-1.92t-.47-13.44a61.1,61.1,0,0,1,7.54-19.77q5.9-10.26,14.31-14.81a6.18,6.18,0,0,1,3.83-.81,4,4,0,0,1,3,2.3c.74,1.36.48,4.13-.76,8.31S502.16,529.35,500.2,530.42Z"/><path d="M551,494.44a4.16,4.16,0,0,1,1.38-1.65c.42-.23.78-.06,1.08.5l.23.42q.57-.3-4.17,10.24t-10.58,21.69q-5.86,11.15-8.24,12.44c-2.72,1.47-4.68,1.08-5.9-1.17q-2.19-4.06-1.29-19.17t4.13-16.84c1.6-.86,2.72-.68,3.38.54s.3,5.7-1.070,13.46-1.42,12.8-.16,15.14c.71,1.31,1.56,1.7,2.54,1.17s2.73-3.17,5.24-7.92q6.74-12.7,11.71-24.65Zm-21.83-12.68a3.07,3.07,0,0,1,2.56-.3,3.84,3.84,0,0,1,2.07,2c.56,1,.56,2.72,0,5.07s-1.33,3.8-2.36,4.36a3,3,0,0,1-2.74.3,3.81,3.81,0,0,1-1.84-1.73q-.65-1.190.16-5.07C527.52,483.77,528.24,482.24,529.12,481.76Z"/><path d="M557.76,455a71.12,71.12,0,0,0,15-11.18,224.69,224.69,0,0,1,18-51.17q11.64-23.25,24.56-30.24,6.45-3.49,8.2-.26,2.35,4.35-3.07,17.8t-16.51,30.52a218.18,218.18,0,0,1-23.52,30.32,185,185,0,0,0-4.58,35.49q-.35,16.14,4,24.15,6.06,11.22,20.39,3.48,8-4.32,15-14.61a119.9,119.9,0,0,0,10.61-18.62,5.19,5.19,0,0,1,1.93-2.31,1.09,1.09,0,0,1,1.66.55,2,2,0,0,1,.12,1.57q-4,8.34-7.47,14.2a89.61,89.61,0,0,1-10.1,13.35,52.89,52.89,0,0,1-14.23,11.6q-17.7,9.55-25-4.060-8.88-16.41-1-56.23a84.12,84.12,0,0,1-11.78,9.09,2,2,0,0,1-2.67-.91A1.74,1.74,0,0,1,557.76,455ZM613,368.71q-8.28,4.49-17,23.43a229.48,229.48,0,0,0-14.37,42.7,190.26,190.26,0,0,0,19.75-26.38A165.17,165.17,0,0,0,615,382.79q4.41-11,2.73-14.08Q616.68,366.75,613,368.71Z"/><path d="M655.78,452.46q7.86-4.26,14-19l2.76-.59q-7.53,19-17.49,24.34a7.75,7.75,0,0,1-1.77.77,40,40,0,0,1-4.22,12q-2.94,5.31-6.3,7.13-5.34,2.88-8.56-3.08t1.35-21.32a25.4,25.4,0,0,1-6.32-7.66,10.46,10.46,0,0,1-.71-9,12.56,12.56,0,0,1,6-6.87,11.48,11.48,0,0,1,8.75-1.1q4.46,1.22,7.27,6.41,4.34,8,3.46,18.81A9,9,0,0,0,655.78,452.46Zm-5.25,1q.4-9.64-2.36-14.78t-6.63-6.21q-3.85-1.1-6.24.2-4.92,2.65-2.19,7.71a27.67,27.67,0,0,0,7.68,8.82A19.32,19.32,0,0,0,650.53,453.48Zm-11,16.63c1,1.88,2.73,2.15,5.17.84s4.17-5.47,5.23-12.45a20,20,0,0,1-10.45-3.24Q637,465.34,639.57,470.11Z"/><path d="M705.15,411.25a3.65,3.65,0,0,1,1.45-1.69c.56-.31,1-.13,1.37.52l.15.28q-8.07,20-13.07,28.84-5.81,12.76-12.54,16.4-5.89,3.18-9.69-3.83-5.09-9.4-2.93-34.43a225.19,225.19,0,0,1,9.36-48q7.18-22.94,14.91-27.11c2.34-1.27,4.06-.87,5.18,1.19q4.17,7.73-4.69,35.45a348.15,348.15,0,0,1-19.92,49.88q.19,12.76,3,18t6.46,3.21q3.64-2,7.27-9.37a151.79,151.79,0,0,0,11.78-24.51Zm-12.07-62.6q-5.9,3.19-11.73,28.3a239.93,239.93,0,0,0-6.48,47.41,237.57,237.57,0,0,0,16.37-45.23q6.43-25,3.79-29.89A1.28,1.28,0,0,0,693.08,348.65Z"/><path d="M739.12,392.88a3.65,3.65,0,0,1,1.45-1.69c.56-.3,1-.13,1.37.53l.15.28Q734,412,729,420.83q-5.81,12.76-12.54,16.4-5.9,3.19-9.69-3.83-5.09-9.4-2.93-34.43a225.19,225.19,0,0,1,9.36-48q7.18-22.93,14.91-27.11,3.51-1.9,5.18,1.19,4.17,7.73-4.68,35.46a349.64,349.64,0,0,1-19.93,49.87q.18,12.78,3,18t6.45,3.22q3.66-2,7.27-9.37a152.63,152.63,0,0,0,11.79-24.51Zm-12.07-62.59q-5.89,3.18-11.73,28.29A240.68,240.68,0,0,0,708.84,406a237.71,237.71,0,0,0,16.36-45.22q6.45-25,3.79-29.9A1.26,1.26,0,0,0,727.05,330.29Z"/><path d="M765.85,378.24a4.33,4.33,0,0,1,1.38-1.65c.42-.23.78-.06,1.09.5l.23.42q.56-.3-4.18,10.24t-10.58,21.69q-5.85,11.15-8.24,12.44c-2.72,1.46-4.68,1.07-5.9-1.17q-2.19-4.06-1.29-19.17t4.14-16.84q2.38-1.29,3.37.54t-1.07,13.45q-2.06,11.64-.15,15.15c.71,1.31,1.55,1.7,2.53,1.17s2.74-3.17,5.25-7.92q6.74-12.7,11.7-24.65ZM744,365.55a3.06,3.06,0,0,1,2.56-.29,3.84,3.84,0,0,1,2.06,2c.56,1,.56,2.73,0,5.07s-1.33,3.81-2.36,4.36a3,3,0,0,1-2.74.31,3.79,3.79,0,0,1-1.83-1.73c-.43-.79-.39-2.49.15-5.07S743.14,366,744,365.55Z"/><path d="M651.75,307.16l-17.63-22.33-17.54-22.4.47.2-49.33,4.94L543,269.9l-24.69,2.22q-24.69,2.2-49.36,4.6l-49.32,5,.35-.23-15.49,29-15.55,29-.72-1.08,48.05-4.49c16-1.45,32-3,48.05-4.34l48.07-4.2c16-1.43,32.05-2.76,48.09-4.08v.15q-24,2.46-48,4.81l-48,4.68c-16,1.59-32,3-48,4.53l-48.05,4.4L387,340l.66-1.2,15.74-28.87,15.81-28.83.11-.21.24,0L469,276.24q24.68-2.37,49.32-5l24.65-2.57,24.67-2.46,49.35-4.64.29,0,.18.22,17.28,22.6,17.18,22.68Z"/><path d="M585.37,319.61c1-2.32,2-4.58,3.18-6.81s2.31-4.43,3.59-6.58,2.71-4.21,4-6.37,2.39-4.39,3.48-6.64,2.2-4.5,3.37-6.71,2.32-4.43,3.55-6.6c2.48-4.34,5-8.63,7.89-12.77l.13.07c-2,4.61-4.27,9.06-6.62,13.47-1.19,2.2-2.46,4.35-3.71,6.52s-2.55,4.3-3.89,6.41-2.61,4.27-3.77,6.48-2.18,4.51-3.3,6.75-2.38,4.39-3.66,6.53-2.63,4.26-4.07,6.32Z"/><path d="M515,327.48c-2.08.36-4.17.67-6.26,1l.41-.43a93,93,0,0,1-.87,12.92c-.29,2.15-.52,4.3-.62,6.45s-.1,4.32-.12,6.48-.12,4.32-.22,6.48-.2,4.31-.39,6.46c-.38,4.3-.81,8.6-1.55,12.88h-.15c-.18-4.34,0-8.66.14-13,.09-2.16.27-4.31.47-6.46s.38-4.3.63-6.45.55-4.29.72-6.44.24-4.31.23-6.47a93.26,93.26,0,0,1,.82-12.93l.05-.4.37,0c2.1-.1,4.21-.18,6.33-.2Z"/><path d="M518.66,327.63c.53,3.68.77,7.37.94,11.06s-.07,7.4-.07,11.09.39,7.39.68,11.08c.14,1.84.24,3.69.33,5.53s.19,3.69.24,5.54v.48l-.41.24c-2.64,1.52-5.32,3-8,4.43-1.33.74-2.7,1.42-4.05,2.13s-2.73,1.38-4.11,2l-.08-.13q1.88-1.32,3.8-2.58c1.28-.83,2.54-1.69,3.84-2.48,2.59-1.63,5.18-3.25,7.8-4.8l-.4.72c-.06-1.85-.09-3.69-.1-5.54s0-3.7,0-5.55c.06-3.7.2-7.4,0-11.09s-.75-7.37-.77-11.07,0-7.39.24-11.1Z"/><path d="M440.88,419.83c4-2.69,8-5.37,12-8s8-5.29,12.07-7.87l.31,1.09-1.49,0h-.6v-.62l-.23-9.05-.12-9.06c-.06-6,0-12.08-.06-18.12,0-3,0-6-.07-9.06s-.05-6-.14-9.06c-.12-6-.3-12.08-.5-18.11l.46.4-11.23,1.47.52-.58.17,18.4c0,6.13.12,12.26.09,18.39s0,12.27,0,18.4l-.18,18.4v.25l-.18.15-5.28,4.1L441,415.45l.07-.15-.12,4.6h-.15l-.12-4.6v-.09l.07-.06,5.09-4.34L451,406.5l-.19.39-.24-18.4c-.07-6.13-.06-12.26-.1-18.39s0-12.27,0-18.4l.12-18.4v-.53l.51,0,11.27-1.14.46,0V332q0,9.06.15,18.12c0,3,.12,6,.19,9.06s.15,6,.26,9.05c.2,6,.45,12.08.6,18.11l.21,9.06.11,9.06-.62-.6,1.49,0,2,0L465.56,405c-4.06,2.57-8.17,5.06-12.26,7.57s-8.21,5-12.34,7.44Z"/><path d="M407.22,439.66l-7.1,4.5c-2.36,1.51-4.75,3-7.13,4.44l-.7.44,0-.85.11-3.44v-.22l.19-.16c1.57-1.32,3.18-2.6,4.77-3.89l4.78-3.88-.25.51c-.07-4.12-.08-8.25-.1-12.37s-.05-8.26,0-12.38c0-8.26.09-16.51,0-24.77s-.12-16.5-.23-24.75l-.5-24.76v-.51l.52,0,14.66-1.11.65-.05,0,.66,1.27,23.56c.45,7.85.77,15.71,1.15,23.56s.7,15.72,1,23.58l.87,23.57-.42-.32,4.66-.84,0,.15L421,431.66l-.4.12,0-.44-1.43-23.55c-.45-7.86-.91-15.71-1.29-23.56s-.82-15.71-1.15-23.57l-1-23.57.68.61-14.67.92.51-.55,0,24.76c0,8.25.09,16.51.23,24.76s.35,16.5.51,24.76c.1,4.12.16,8.25.21,12.37s.12,8.26.12,12.38v.33l-.25.19-4.84,3.79c-1.62,1.26-3.22,2.55-4.86,3.78l.19-.38-.26,3.43-.68-.41c2.430-1.39,4.84-2.81,7.29-4.18l7.32-4.11Z"/><path d="M561.4,323.27c-2.52.55-5,1-7.57,1.47l.39-.4a42.45,42.45,0,0,1-1.05,8.55,29.22,29.22,0,0,0-.71,4.25c-.14,1.43-.16,2.87-.22,4.31s-.19,2.87-.31,4.3-.25,2.86-.48,4.28a68.93,68.93,0,0,1-1.72,8.46l-.15,0a68.89,68.89,0,0,1,.32-8.63c.13-1.43.34-2.85.56-4.27s.42-2.84.72-4.25.61-2.82.81-4.24a32.36,32.36,0,0,0,.32-4.3,41.08,41.08,0,0,1,1-8.55l.07-.36.32,0c2.55-.27,5.11-.53,7.68-.71Z"/><path d="M561.9,324.29a16.83,16.83,0,0,1,.51,3,19.3,19.3,0,0,1,0,3c-.1,1-.34,2-.38,3a15.56,15.56,0,0,0,.17,3c.14,1,.25,2,.29,3s.11,2,.1,3a31.45,31.45,0,0,1-.73,6.07h-.15a30.68,30.68,0,0,1-.73-6.07c0-1,0-2,.1-3s.15-2,.29-3a15.56,15.56,0,0,0,.17-3c0-1-.28-2-.38-3a18.17,18.17,0,0,1,0-3,16.83,16.83,0,0,1,.51-3Z"/><path d="M117.32,388.46a164.65,164.65,0,0,0-33.83,12.62,99.36,99.36,0,0,0-15.28,9.47,55.82,55.82,0,0,0-12.4,12.72,44.15,44.15,0,0,0-6.5,16.34,72,72,0,0,0-1.22,17.77,91.81,91.81,0,0,0,8.81,34.48,89.42,89.42,0,0,0,21.26,28.48,81.47,81.47,0,0,0,7,5.58,84.19,84.19,0,0,0,7.5,4.85c2.56,1.52,5.24,2.83,7.93,4.11s5.48,2.37,8.31,3.32a115.92,115.92,0,0,0,35.21,6.11A201.15,201.15,0,0,0,180,541.65c23.8-3.84,47-11.13,69.46-19.88s44.33-19.27,65.8-30.38,42.44-23.19,63.3-35.44S420,431,440.6,418.34s41.25-25.3,62-37.67,41.79-24.45,63.17-35.84,43.14-22.11,65.54-31.44,45.5-17.15,69.35-22a227,227,0,0,1,36.21-4.54,174.13,174.13,0,0,1,18.28.23c3,.23,6.06.39,9.08.69l4.54.42,4.52.5c6,.66,12,1.58,18,2.58s12,2.26,17.84,3.76a214.84,214.84,0,0,1,34.57,11.55,163.09,163.09,0,0,1,31.62,18.13A135.84,135.84,0,0,1,901.55,350a124.64,124.64,0,0,1,17.92,31.61,122.84,122.84,0,0,1,5.28,17.4,93.38,93.38,0,0,1,2.38,18h-.3a94.07,94.07,0,0,0-2.67-17.87A123,123,0,0,0,918.61,382a126.33,126.33,0,0,0-18.23-31,134.44,134.44,0,0,0-26.12-24.7,164.06,164.06,0,0,0-31.4-17.55A211.66,211.66,0,0,0,808.6,297.5c-5.84-1.44-11.76-2.54-17.69-3.59S779,292.09,773,291.48l-4.49-.46-4.5-.38c-3-.28-6-.42-9-.62a176.8,176.8,0,0,0-18-.18,223,223,0,0,0-35.72,4.54c-23.57,4.85-46.46,12.74-68.74,21.94s-44,19.8-65.41,31.05C524.46,370,483,395,441.53,419.88c-20.73,12.46-41.48,24.9-62.42,37s-42,24.08-63.43,35.3c-10.71,5.62-21.53,11.06-32.47,16.23s-22,10.05-33.25,14.61c-22.46,9-45.63,16.63-69.6,20.78a191.3,191.3,0,0,1-36.34,3,118.62,118.62,0,0,1-36-6.14,90.66,90.66,0,0,1-53.34-47.77,94.45,94.45,0,0,1-8.89-35.43,74.27,74.27,0,0,1,1.34-18.33,45.880,45.880,0,0,1,7-17.06,58,58,0,0,1,13.05-12.94,99.84,99.84,0,0,1,15.69-9.33,159,159,0,0,1,34.4-11.66Z"/><path d="M451.82,339l-5.64.51Q431,341.06,415.93,343l0,.89q15.19-1.34,30.34-3.07,2.76-.33,5.52-.69Z"/><path d="M509,332.77q-9.15,1.07-18.3,2.22c-7.41.91-14.82,1.81-22.25,2.53-2.09.22-4.18.41-6.27.61l0,.65q3.15-.39,6.31-.74c7.41-.88,14.84-1.56,22.28-2.24q9.07-.8,18.14-1.69Z"/><path d="M561.08,328.39q9.39-1.17,18.76-2.46l0-.15c-6.2.47-12.39,1-18.58,1.55Z"/><path d="M554,328q-9.37.88-18.75,1.87c-5.64.56-11.28,1.2-16.91,1.840l0,1.49c5.71-.57,11.42-1.15,17.12-1.79q9.23-1,18.44-2.12Z"/></symbol></svg>
+<header class="top">
+  <div class="wrap hm">
+    <div class="soc"><a href="https://www.facebook.com/tenutaaicolli" aria-label="Facebook"><svg viewBox="0 0 24 24"><path d="M14 8h3V4h-3c-2.8 0-4 1.8-4 4.3V10H7v4h3v8h4v-8h3l1-4h-4V8.6c0-.4.3-.6.6-.6z"/></svg></a><a href="https://www.instagram.com/tenutaaicolli/" aria-label="Instagram"><svg viewBox="0 0 24 24"><path d="M12 7a5 5 0 100 10 5 5 0 000-10zm0 8.2a3.2 3.2 0 110-6.4 3.2 3.2 0 010 6.4zM17.3 5.5a1.2 1.2 0 100 2.4 1.2 1.2 0 000-2.4zM12 2c-2.7 0-3 0-4.1.1C4.3 2.3 2.3 4.3 2.1 7.9 2 9 2 9.3 2 12s0 3 .1 4.1c.2 3.6 2.2 5.6 5.8 5.8 1.1.1 1.4.1 4.1.1s3 0 4.1-.1c3.6-.2 5.6-2.2 5.8-5.8.1-1.1.1-1.4.1-4.1s0-3-.1-4.1c-.2-3.6-2.2-5.6-5.8-5.8C15 2 14.7 2 12 2zm0 1.8c2.7 0 3 0 4 .1 2.6.1 3.9 1.4 4 4 .1 1 .1 1.3.1 4s0 3-.1 4c-.1 2.6-1.4 3.9-4 4-1 .1-1.3.1-4 .1s-3 0-4-.1c-2.6-.1-3.9-1.4-4-4-.1-1-.1-1.3-.1-4s0-3 .1-4c.1-2.6 1.4-3.9 4-4 1-.1 1.3-.1 4-.1z"/></svg></a><a href="mailto:tenuta.aicolli@gmail.com" aria-label="Email"><svg viewBox="0 0 24 24"><path d="M3 5h18v14H3V5zm2 2v.5l7 4.5 7-4.5V7H5zm14 3l-7 4.5L5 10v7h14v-7z"/></svg></a></div>
+    <a class="logo" href="#prenota"><svg class="" viewBox="0 0 881.4 455.3" role="img" aria-label="Tenuta ai Colli"><use href="#lg"/></svg></a>
+    <div class="tels"><div><svg viewBox="0 0 24 24"><path d="M6.6 10.8a15.1 15.1 0 006.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 013 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg> Direzione <b>+39 349 563 4203</b></div><div><svg viewBox="0 0 24 24"><path d="M6.6 10.8a15.1 15.1 0 006.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 013 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg> Attività didattiche <b>+39 338 370 6872</b></div></div>
+  </div>
+</header>
+<nav class="main" aria-label="Menu del sito">
+  <div class="wrap">
+    <a href="https://tenutaaicolli.com/">Home</a><a href="https://tenutaaicolli.com/chi-siamo/">Chi siamo</a><a href="https://tenutaaicolli.com/il-progetto/">Progetto</a><a href="https://tenutaaicolli.com/didatticacorsi/">Didattica&amp;Corsi</a><a href="https://tenutaaicolli.com/bioshop/">Bioshop</a><a href="https://tenutaaicolli.com/servizi/">Servizi</a><a href="https://tenutaaicolli.com/agrinido/">Micronido</a><a href="https://tenutaaicolli.com/contatti/">Contatti</a>
+    <a class="mob" href="https://tenutaaicolli.com/">← Torna al sito</a>
+    <a class="cta" href="#serate" id="hdr-book"><span class="lgt">Prenota il tuo tavolo</span><span class="smt">Prenota</span></a>
+  </div>
+</nav>
+
+<!-- CLIENTI -->
+<div id="v-pub">
+  <section class="hero">
+    <div class="wrap">
+      <svg class="hlogo" viewBox="0 0 881.4 455.3" role="img" aria-label="Tenuta ai Colli"><use href="#lg"/></svg>
+      <h1>Degustazioni</h1>
+      <p>Da fine aprile a metà settembre, alcune serate in Tenuta con un menù fisso preparato con i prodotti biologici del nostro orto.</p>
+      <a class="btn" href="#serate">Prenota</a>
+    </div>
+  </section>
+  <main class="pub" id="serate">
+    <div class="wrap">
+      <div class="pubh">
+        <h2 class="st">Serate</h2>
+        <h3 class="sst">Scegli la tua serata in Tenuta.</h3>
+        <p class="note" style="text-align:center;margin:0">Serate, menù e prezzi sono di esempio</p>
+      </div>
+      <div class="grid" id="list"></div>
+    </div>
+  </main>
+</div>
+
+<!-- LINK PERSONALE DEL CLIENTE -->
+<div id="v-man" hidden><div class="manage"><div class="wrap" id="man"></div></div></div>
+
+<!-- AREA RISERVATA -->
+<div id="v-adm" hidden>
+  <div class="admin"><div class="wrap">
+    <form class="login" id="login">
+      <h2>Area riservata</h2>
+      <p class="note">Qui entra solo Laura, con la sua password. Nella demo va bene qualsiasi parola.</p>
+      <label class="f">Password<input type="password" id="pw" autocomplete="current-password"></label>
+      <button class="btn" type="submit">Entra</button>
+    </form>
+    <div id="adm" hidden>
+      <div class="anav" role="tablist">
+        <button role="tab" data-at="serate">Serate</button>
+        <button role="tab" data-at="cerca">Cerca prenotazione</button>
+        <button role="tab" data-at="impostazioni">Impostazioni</button>
+      </div>
+      <div id="a-serate"></div>
+      <div id="a-cerca" hidden></div>
+      <div id="a-impostazioni" hidden></div>
+    </div>
+  </div></div>
+</div>
+
+<footer>
+  <div class="wrap cols">
+    <div><h4>Contatti</h4><p>TENUTA AI COLLI<br>AZIENDA AGRICOLA S.R.L.</p><p>Via Feo, 1<br>36030 Montecchio Precalcino (VI)</p><p>Direzione:<br>+39 349 563 4203</p><p>tenuta.aicolli@gmail.com</p></div>
+    <div><h4>Azienda</h4><p>Partita IVA<br>04398930240</p></div>
+    <div><h4>Condizioni</h4><p>Privacy Policy<br>Cookie Policy</p></div>
+    <div><h4>Seguici</h4><p><a href="https://www.facebook.com/tenutaaicolli">Facebook</a><br><a href="https://www.instagram.com/tenutaaicolli/">Instagram</a></p></div>
+  </div>
+  <div class="absf"><div class="wrap">Tenuta ai Colli · Prenotazioni serate di degustazione</div></div>
+</footer>
+
+<dialog id="dlg" aria-labelledby="dlg-t">
+  <div class="dlg-h">
+    <div><h3 id="dlg-t"></h3><p id="dlg-s"></p></div>
+    <button class="x" type="button" data-close aria-label="Chiudi">×</button>
+  </div>
+  <div class="dlg-b" id="dlg-b"></div>
+</dialog>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad = n => String(n).padStart(2,'0');
+const isoDay = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const code = () => Array.from({length:8}, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random()*32)]).join('');
+
+/* ---------- dati di esempio ---------- */
+const seed = () => {
+  const settings = {
+    cap: 80,
+    zones: [
+      {id:'giardino', name:'Tavolo in giardino', desc:'All\'aperto, sotto i tigli', cap:50},
+      {id:'portico', name:'Tavolo sotto il portico', desc:'Al coperto, vicino alla cucina', cap:30}
+    ],
+    deadline: 24,
+    notify: {mode:'giornaliero', email:'laura@esempio.it', full:true}
+  };
+  const z = () => ({giardino:50, portico:30});
+  const ev = (id, title, date, time, price, menu) => ({id, title, date, time, price, cap:80, zones:z(), open:true, cancelled:false, menu});
+  const events = [
+    ev(1,'Fine estate in Tenuta','2026-09-12','19:30',35,['Antipasto: Bruschette con pomodori dell\'orto','Primo: Risotto alla zucca','Secondo: Arrosto con patate','Dolce: Crostata di fichi']),
+    ev(2,'Primavera nell\'orto','2027-04-30','19:30',35,['Antipasto: Crostini con patè di fave e pecorino','Primo: Risotto agli asparagi della Tenuta','Secondo: Frittata alle erbe di campo con insalata dell\'orto','Dolce: Torta di mele e cannella']),
+    ev(3,'Serata dei formaggi','2027-05-08','19:30',38,['Antipasto: Tagliere di formaggi locali con mostarde nostre','Primo: Gnocchi di patate al burro e salvia','Secondo: Polenta e funghi','Dolce: Crostata con confettura di albicocche']),
+    ev(4,'Profumi di maggio','2027-05-21','20:00',35,['Antipasto: Sformatino di zucchine con crema al parmigiano','Primo: Bigoli al ragù bianco di verdure','Secondo: Coniglio alle erbe con patate al forno','Dolce: Semifreddo alle fragole']),
+    ev(5,'Notte d\'estate','2027-06-05','20:00',40,['Antipasto: Panzanella con pomodori dell\'orto','Primo: Tagliatelle ai fiori di zucca','Secondo: Verdure grigliate e formaggio alla piastra','Dolce: Panna cotta ai frutti di bosco'])
+  ];
+  let i = 100;
+  const b = (ev, zone, n, name, diet, allergie, notes, source, c) => ({id:i++, code:c||code(), ev, zone, n, name, phone:'+39 000 000 0' + pad(i%100) + '1', email:name.toLowerCase().replace(/[^a-z]+/g,'.').replace(/^\.|\.$/g,'') + '@esempio.it', cel:diet[0], veg:diet[1], kid:diet[2], allergie, notes, source, status:'attiva'});
+  const bookings = [
+    b(1,'giardino',20,'Gruppo di esempio A',[1,2,0],'','', 'web'),
+    b(2,'giardino',6,'Mario Rossi (esempio)',[1,0,0],'','Festeggiamo un compleanno','web','DEMO7K2Q'),
+    b(2,'giardino',4,'Giulia Bianchi (esempio)',[0,0,0],'','','web'),
+    b(2,'portico',8,'Famiglia Verdi (esempio)',[0,0,2],'Frutta a guscio (1 persona)','Seggiolone per un bimbo','telefono'),
+    b(2,'giardino',30,'Associazione di esempio',[0,3,0],'','','telefono'),
+    b(2,'portico',14,'Sara Neri (esempio)',[0,1,0],'Lattosio (1 persona)','','web'),
+    b(2,'giardino',6,'Luca Gialli (esempio)',[0,0,0],'','Arriviamo verso le 20','web'),
+    b(3,'giardino',2,'Elena Blu (esempio)',[0,0,0],'Lattosio (2 persone)','','web'),
+    b(3,'portico',5,'Andrea Viola (esempio)',[0,0,1],'','','web'),
+    b(3,'giardino',12,'Gruppo di esempio B',[2,0,0],'','Tavolo unico se possibile','telefono'),
+    b(4,'giardino',4,'Paola Grigi (esempio)',[0,4,0],'','','web')
+  ];
+  return {settings, events, bookings, next:i, selEv:2, sub:'prenotazioni'};
+};
+
+let S;
+const hot = window.claude?.hot;
+hot?.snapshot?.(() => S);
+
+/* ---------- calcoli ---------- */
+const act = b => b.status === 'attiva';
+const evBk = (ev, all) => S.bookings.filter(b => b.ev === ev && (all || act(b)));
+const used = (ev, zone, skip) => S.bookings.filter(b => b.ev === ev && act(b) && b.id !== skip && (!zone || b.zone === zone)).reduce((a,b)=>a+b.n,0);
+const E = id => S.events.find(e => e.id === id);
+const Z = id => S.settings.zones.find(z => z.id === id) || {id, name:id, desc:'', cap:0};
+const left = (ev, zone, skip) => { const e = E(ev); const tot = e.cap - used(ev, null, skip); return zone ? Math.max(0, Math.min(tot, (e.zones[zone] ?? 0) - used(ev, zone, skip))) : Math.max(0, tot); };
+const when = e => new Date(`${e.date}T${e.time}`);
+const today = () => isoDay(new Date());
+const past = e => e.date < today();
+const lowAt = e => Math.max(8, Math.round(e.cap * .15));
+const status = e => e.cancelled ? ['Annullata','off'] : !e.open ? ['Prenotazioni chiuse','off'] : left(e.id) <= 0 ? ['Sold out','out'] : left(e.id) <= lowAt(e) ? ['Ultimi posti disponibili','low'] : ['Posti disponibili',''];
+const canBook = e => !e.cancelled && e.open && !past(e) && left(e.id) > 0;
+const fmt = (s, o) => new Date(s + 'T12:00').toLocaleDateString('it-IT', o);
+const longDate = e => fmt(e.date, {weekday:'long', day:'numeric', month:'long'});
+const deadlineOf = e => new Date(when(e).getTime() - S.settings.deadline * 3600e3);
+const fmtDT = d => d.toLocaleDateString('it-IT', {weekday:'long', day:'numeric', month:'long'}) + ' alle ' + d.toLocaleTimeString('it-IT', {hour:'2-digit', minute:'2-digit'});
+const split = m => { const i = m.indexOf(':'); return i > 0 && i < 20 ? [m.slice(0,i), m.slice(i+1).trim()] : ['', m]; };
+const sorted = () => [...S.events].sort((a,b) => (a.date+a.time).localeCompare(b.date+b.time));
+const persone = n => `${n} ${n === 1 ? 'persona' : 'persone'}`;
+
+function toast(t){ const el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 3200); }
+
+const stepper = (k, v, min, max, label) => `<div class="stepper" data-k="${k}"><button type="button" data-d="-1" ${v<=min?'disabled':''} aria-label="${label} meno uno">−</button><output>${v}</output><button type="button" data-d="1" ${v>=max?'disabled':''} aria-label="${label} più uno">+</button></div>`;
+
+/* ---------- dialog ---------- */
+const dlg = $('dlg');
+let onDlg = null;
+function openDlg(t, s, html, handler){ $('dlg-t').textContent = t; $('dlg-s').textContent = s || ''; $('dlg-b').innerHTML = html; onDlg = handler; if (!dlg.open) dlg.showModal(); $('dlg-b').scrollTop = 0; dlg.scrollTop = 0; }
+dlg.addEventListener('click', e => { if (e.target.closest('[data-close]')) { dlg.close(); return; } onDlg?.(e); });
+dlg.addEventListener('input', e => onDlg?.(e));
+dlg.addEventListener('submit', e => { e.preventDefault(); onDlg?.(e); });
+
+/* ---------- pagina clienti ---------- */
+function renderList(){
+  const evs = sorted().filter(e => !past(e) && !e.cancelled);
+  $('list').innerHTML = evs.map(e => {
+    const [st, cls] = status(e), ok = canBook(e), l = left(e.id);
+    return `<article class="card${ok ? '' : ' out'}">
+      <div class="date"><div class="dd"><span class="d">${fmt(e.date,{day:'numeric'})}</span><span class="m">${esc(fmt(e.date,{weekday:'long'}))}<br>${esc(fmt(e.date,{month:'long', year:'numeric'}))}</span></div><span class="pill ${cls}">${st}</span></div>
+      <div class="body">
+        <h3>${esc(e.title)}</h3>
+        <div class="facts"><span>Ore <b>${esc(e.time)}</b></span><span><b>${esc(e.price)} €</b> a persona</span><span>${ok ? `<b>${l}</b> posti liberi su ${e.cap}` : st}</span></div>
+        <div class="bar" aria-hidden="true"><i style="width:${Math.min(100, used(e.id)/e.cap*100)}%"></i></div>
+        <ul class="menu" aria-label="Menù">${e.menu.map(m => { const [k,v] = split(m); return `<li>${k ? `<span>${esc(k)}</span>` : ''}${esc(v)}</li>`; }).join('')}</ul>
+        <button class="btn" data-book="${e.id}" ${ok ? '' : 'disabled'}>${ok ? 'Prenota il tuo tavolo' : st}</button>
+      </div>
+    </article>`;
+  }).join('') || '<p class="note">Al momento non ci sono serate in programma. Torna a trovarci presto.</p>';
+}
+
+let W;
+function bookStart(id){
+  const e = E(id);
+  W = {ev:id, step:1, n:Math.min(2, left(id)), zone:'', cel:0, veg:0, kid:0, allergie:'', notes:'', name:'', phone:'', email:'', privacy:false, err:''};
+  bookRender();
+}
+function bookRender(){
+  const e = E(W.ev), max = Math.min(20, W.zone ? left(e.id, W.zone) : left(e.id));
+  const prog = `<div class="prog">${[1,2,3,4].map(i => `<i class="${i<=W.step?'on':''}"></i>`).join('')}</div>`;
+  let h = '';
+  if (W.step === 1) h = `
+    <div><p class="step">1 di 4 · Persone e tavolo</p>
+      <div class="srow"><span class="lb">Quante persone siete?<small>Totale ${W.n * e.price} €, si paga in Tenuta</small></span>${stepper('n', W.n, 1, max, 'Persone')}</div></div>
+    <div class="opts">${S.settings.zones.filter(z => (e.zones[z.id] ?? 0) > 0).map(z => { const l = left(e.id, z.id), dis = l < W.n; return `<label class="opt"><input type="radio" name="zone" value="${z.id}" ${dis?'disabled':''} ${W.zone===z.id && !dis?'checked':''}><span><b>${esc(z.name)}</b><small>${esc(z.desc)} · ${l > 0 ? l + ' posti liberi' : 'completo'}</small></span></label>`; }).join('')}</div>
+    <p class="note">Per gruppi oltre 20 persone chiamate la Tenuta.</p>`;
+  if (W.step === 2) h = `
+    <div><p class="step">2 di 4 · Esigenze alimentari</p>
+      <p class="note" style="margin:0 0 6px">Indicate quante persone del gruppo hanno bisogno di qualcosa di diverso. Il menù è fisso: la cucina prepara le alternative solo per chi è segnalato qui.</p>
+      <div class="srow"><span class="lb">Celiaci</span>${stepper('cel', W.cel, 0, W.n, 'Celiaci')}</div>
+      <div class="srow"><span class="lb">Vegetariani</span>${stepper('veg', W.veg, 0, W.n, 'Vegetariani')}</div>
+      <div class="srow"><span class="lb">Bambini<small>Sotto i 12 anni</small></span>${stepper('kid', W.kid, 0, W.n, 'Bambini')}</div></div>
+    <label class="f">Allergie o intolleranze <small>(scrivete quali e per quante persone)</small><input type="text" id="w-allergie" value="${esc(W.allergie)}" placeholder="Es. frutta a guscio, 1 persona"></label>
+    <label class="f">Altre richieste <small>(facoltativo)</small><textarea id="w-notes" placeholder="Es. seggiolone, arriviamo un po' più tardi">${esc(W.notes)}</textarea></label>`;
+  if (W.step === 3) h = `
+    <div><p class="step">3 di 4 · I vostri recapiti</p><p class="note" style="margin:0">Non serve registrarsi. Vi mandiamo la conferma con il link per modificare o annullare.</p></div>
+    <div class="fields">
+      <label class="f wide">Nome e cognome<input type="text" id="w-name" autocomplete="name" value="${esc(W.name)}"></label>
+      <label class="f">Telefono<input type="tel" id="w-phone" autocomplete="tel" value="${esc(W.phone)}"></label>
+      <label class="f">Email<input type="email" id="w-email" autocomplete="email" value="${esc(W.email)}"></label>
+    </div>
+    <label class="check"><input type="checkbox" id="w-privacy" ${W.privacy?'checked':''}> Accetto che Tenuta ai Colli usi i miei dati solo per gestire questa prenotazione.</label>`;
+  if (W.step === 4) h = `
+    <div><p class="step">4 di 4 · Controllate e confermate</p>
+    <div class="sum">${sumDL(e, W)}</div></div>
+    <p class="note" style="margin:0">Potrete modificare o annullare fino a ${esc(fmtDT(deadlineOf(e)))}.</p>`;
+  if (W.step === 5) {
+    const b = S.bookings.find(x => x.id === W.done);
+    h = `<div class="ok"><div class="tick">✓</div><h3 style="margin:0;color:var(--forest)">Prenotazione confermata</h3><p class="note">Vi aspettiamo ${esc(longDate(e))} alle ${esc(e.time)}.</p></div>
+      <div class="mail"><div class="tag">Anteprima dell'email di conferma · nella demo non viene inviata</div>
+        <p style="margin:6px 0">Ciao ${esc(b.name)}, la tua prenotazione per <b>${esc(e.title)}</b> è confermata: ${persone(b.n)}, ${esc(Z(b.zone).name.toLowerCase())}.</p>
+        <p style="margin:6px 0">Per cambiare il numero di persone, le esigenze alimentari o annullare, usa il tuo link personale fino a ${esc(fmtDT(deadlineOf(e)))}:</p>
+        <a class="btn small" href="#gestisci-${b.code}" data-close>Gestisci la tua prenotazione</a></div>
+      <button class="btn ghost" type="button" data-close>Chiudi</button>`;
+    openDlg(e.title, `${longDate(e)}, ore ${e.time}`, h, bookEvt); return;
+  }
+  const nav = `${W.err ? `<p class="err">${esc(W.err)}</p>` : ''}<div class="navb">${W.step > 1 ? '<button class="btn ghost" type="button" data-nav="-1">Indietro</button>' : ''}<button class="btn" type="button" data-nav="1">${W.step === 4 ? 'Conferma la prenotazione' : 'Avanti'}</button></div>`;
+  openDlg(e.title, `${longDate(e)}, ore ${e.time} · ${e.price} € a persona`, prog + h + nav, bookEvt);
+}
+function sumDL(e, b){
+  const diet = [b.cel && `${b.cel} celiac${b.cel>1?'i':'o'}`, b.veg && `${b.veg} vegetarian${b.veg>1?'i':'o'}`, b.kid && `${b.kid} bambin${b.kid>1?'i':'o'}`].filter(Boolean).join(', ') || 'Nessuna';
+  return `<dl><dt>Serata</dt><dd>${esc(e.title)}, ${esc(longDate(e))}, ore ${esc(e.time)}</dd>
+    <dt>Persone</dt><dd>${b.n}</dd><dt>Tavolo</dt><dd>${esc(Z(b.zone).name)}</dd>
+    <dt>Esigenze</dt><dd>${diet}</dd>${b.allergie ? `<dt>Allergie</dt><dd>${esc(b.allergie)}</dd>` : ''}${b.notes ? `<dt>Richieste</dt><dd>${esc(b.notes)}</dd>` : ''}
+    ${b.name ? `<dt>Nome</dt><dd>${esc(b.name)}</dd><dt>Telefono</dt><dd>${esc(b.phone)}</dd><dt>Email</dt><dd>${esc(b.email)}</dd>` : ''}
+    <dt>Totale</dt><dd>${b.n * e.price} €, si paga in Tenuta</dd></dl>`;
+}
+function stepVal(e, obj, lim){
+  const s = e.target.closest('.stepper button'); if (!s) return false;
+  const k = s.parentElement.dataset.k, [mn, mx] = lim(k);
+  obj[k] = Math.max(mn, Math.min(mx, obj[k] + +s.dataset.d));
+  return k;
+}
+function bookEvt(e){
+  if (e.type === 'input') {
+    const t = e.target, m = {'w-allergie':'allergie','w-notes':'notes','w-name':'name','w-phone':'phone','w-email':'email'};
+    if (m[t.id]) W[m[t.id]] = t.value;
+    if (t.id === 'w-privacy') W.privacy = t.checked;
+    if (t.name === 'zone') { W.zone = t.value; }
+    return;
+  }
+  if (e.type !== 'click') return;
+  const ev = E(W.ev);
+  const k = stepVal(e, W, k => k === 'n' ? [1, Math.min(20, W.zone ? left(ev.id, W.zone) : left(ev.id))] : [0, W.n]);
+  if (k) { if (k === 'n') { W.cel = Math.min(W.cel, W.n); W.veg = Math.min(W.veg, W.n); W.kid = Math.min(W.kid, W.n); } W.err = ''; bookRender(); return; }
+  const nv = e.target.closest('[data-nav]'); if (!nv) return;
+  const d = +nv.dataset.nav; W.err = '';
+  if (d > 0) {
+    if (W.step === 1 && !W.zone) W.err = 'Scegliete dove sedervi.';
+    if (W.step === 3) W.err = !W.name.trim() ? 'Scrivete il vostro nome.' : !W.phone.trim() ? 'Scrivete un numero di telefono.' : !/^\S+@\S+\.\S+$/.test(W.email.trim()) ? 'Controllate l\'indirizzo email.' : !W.privacy ? 'Serve il consenso per gestire la prenotazione.' : '';
+    if (W.step === 4) {
+      if (!canBook(ev) || left(ev.id, W.zone) < W.n) { W.err = 'Nel frattempo i posti sono finiti. Tornate indietro e scegliete un\'altra opzione.'; bookRender(); renderList(); return; }
+      const b = {id:S.next++, code:code(), ev:ev.id, zone:W.zone, n:W.n, name:W.name.trim(), phone:W.phone.trim(), email:W.email.trim(), cel:W.cel, veg:W.veg, kid:W.kid, allergie:W.allergie.trim(), notes:W.notes.trim(), source:'web', status:'attiva'};
+      S.bookings.push(b); W.done = b.id; W.step = 5; renderList(); bookRender(); return;
+    }
+  }
+  if (!W.err) W.step += d;
+  bookRender();
+}
+$('list').addEventListener('click', e => { const b = e.target.closest('[data-book]'); if (b) bookStart(+b.dataset.book); });
+
+/* ---------- link personale del cliente ---------- */
+let M = null;
+function renderManage(c){
+  const b = S.bookings.find(x => x.code === c);
+  if (!b) { $('man').innerHTML = `<div class="panel"><div class="dlg-b"><h2 style="margin:0;color:var(--forest)">Link non valido</h2><p>Questo link non corrisponde a nessuna prenotazione. Controllate l'email di conferma.</p></div></div>`; return; }
+  const e = E(b.ev), dl = deadlineOf(e), late = new Date() > dl;
+  if (!M || M.id !== b.id) M = {id:b.id, n:b.n, cel:b.cel, veg:b.veg, kid:b.kid, allergie:b.allergie, notes:b.notes, ask:false, msg:''};
+  const max = Math.min(20, b.n + left(e.id, b.zone, null) );
+  const head = `<div class="dlg-h"><div><h3>La tua prenotazione</h3><p>${esc(e.title)} · ${esc(longDate(e))}, ore ${esc(e.time)}</p></div></div>`;
+  let body;
+  if (b.status !== 'attiva' || e.cancelled) body = `<div class="info warn">${e.cancelled ? 'Questa serata è stata annullata dalla Tenuta.' : 'Questa prenotazione è stata annullata.'}</div><a class="btn ghost" href="#prenota">Vedi le altre serate</a>`;
+  else if (late) body = `<div class="sum">${sumDL(e, b)}</div><div class="info warn">Il termine per modificare online è scaduto (${esc(fmtDT(dl))}). Per cambiamenti chiamate la Tenuta al +39 349 563 4203.</div>`;
+  else body = `
+    <p class="sim" style="margin:0">Pagina di esempio: è quella che il cliente apre dal link nella sua email, senza password né account.</p>
+    <div class="info">Ciao ${esc(b.name)}. Puoi modificare o annullare fino a <b>${esc(fmtDT(dl))}</b>.</div>
+    <div class="sum"><dl><dt>Tavolo</dt><dd>${esc(Z(b.zone).name)}</dd><dt>Codice</dt><dd>${esc(b.code)}</dd></dl></div>
+    <div>
+      <div class="srow"><span class="lb">Persone<small>${left(e.id, b.zone) > 0 ? `Ancora ${left(e.id, b.zone)} posti liberi in questa zona` : 'Non ci sono altri posti liberi in questa zona'}</small></span>${stepper('n', M.n, 1, max, 'Persone')}</div>
+      <div class="srow"><span class="lb">Celiaci</span>${stepper('cel', M.cel, 0, M.n, 'Celiaci')}</div>
+      <div class="srow"><span class="lb">Vegetariani</span>${stepper('veg', M.veg, 0, M.n, 'Vegetariani')}</div>
+      <div class="srow"><span class="lb">Bambini<small>Sotto i 12 anni</small></span>${stepper('kid', M.kid, 0, M.n, 'Bambini')}</div>
+    </div>
+    <label class="f">Allergie o intolleranze<input type="text" id="m-allergie" value="${esc(M.allergie)}"></label>
+    <label class="f">Altre richieste<textarea id="m-notes">${esc(M.notes)}</textarea></label>
+    ${M.msg ? `<div class="info">${esc(M.msg)}</div>` : ''}
+    <button class="btn" type="button" data-m="save">Salva le modifiche</button>
+    ${M.ask ? `<div class="info warn">Volete davvero annullare la prenotazione per ${persone(b.n)}? I posti tornano liberi per altri.</div><div class="navb"><button class="btn ghost" type="button" data-m="no">No, la tengo</button><button class="btn danger" type="button" data-m="yes">Sì, annulla</button></div>` : `<button class="link red" type="button" data-m="ask">Annulla la prenotazione</button>`}`;
+  $('man').innerHTML = `<div class="panel">${head}<div class="dlg-b">${body}</div></div>`;
+}
+$('man').addEventListener('input', e => { if (!M) return; if (e.target.id === 'm-allergie') M.allergie = e.target.value; if (e.target.id === 'm-notes') M.notes = e.target.value; });
+$('man').addEventListener('click', e => {
+  if (!M) return;
+  const b = S.bookings.find(x => x.id === M.id), ev = E(b.ev), c = b.code;
+  const k = stepVal(e, M, k => k === 'n' ? [1, Math.min(20, b.n + left(ev.id, b.zone))] : [0, M.n]);
+  if (k) { if (k === 'n') { M.cel = Math.min(M.cel, M.n); M.veg = Math.min(M.veg, M.n); M.kid = Math.min(M.kid, M.n); } M.msg = ''; renderManage(c); return; }
+  const a = e.target.closest('[data-m]')?.dataset.m; if (!a) return;
+  if (a === 'save') {
+    if (M.n > b.n + left(ev.id, b.zone)) { M.msg = 'Non ci sono abbastanza posti liberi.'; renderManage(c); return; }
+    Object.assign(b, {n:M.n, cel:M.cel, veg:M.veg, kid:M.kid, allergie:M.allergie.trim(), notes:M.notes.trim()});
+    M.msg = 'Modifiche salvate. Nella versione vera ricevete un\'email con il riepilogo aggiornato.';
+  }
+  if (a === 'ask') M.ask = true;
+  if (a === 'no') M.ask = false;
+  if (a === 'yes') { b.status = 'annullata'; M = null; toast('Prenotazione annullata: i posti sono di nuovo disponibili'); }
+  renderManage(c);
+});
+
+/* ---------- area riservata ---------- */
+let logged = false, tab = 'serate', q = '';
+$('login').addEventListener('submit', e => { e.preventDefault(); logged = true; $('pw').value = ''; renderAdmin(); });
+$('adm').querySelector('.anav').addEventListener('click', e => { const t = e.target.closest('[data-at]'); if (t) { tab = t.dataset.at; renderAdmin(); } });
+
+function renderAdmin(){
+  $('login').hidden = logged; $('adm').hidden = !logged;
+  if (!logged) return;
+  document.querySelectorAll('[data-at]').forEach(b => b.setAttribute('aria-selected', b.dataset.at === tab));
+  ['serate','cerca','impostazioni'].forEach(t => $('a-' + t).hidden = t !== tab);
+  if (tab === 'serate') renderSerate();
+  if (tab === 'cerca') renderCerca();
+  if (tab === 'impostazioni') renderSet();
+}
+
+function evCard(e){
+  const u = used(e.id), [st, cls] = status(e);
+  return `<section class="ev${S.selEv === e.id ? ' sel' : ''}">
+    <div class="ev-h"><div><h3>${esc(fmt(e.date,{weekday:'short', day:'numeric', month:'long', year:'numeric'}))} · ${esc(e.title)}</h3>
+      <div class="sub"><span class="pill ${cls}" style="border:1px solid var(--line)">${past(e) ? 'Conclusa' : st}</span> · ore ${esc(e.time)} · ${esc(e.price)} € · ${S.settings.zones.map(z => `${esc(z.name.replace('Tavolo ',''))} ${used(e.id, z.id)}/${e.zones[z.id] ?? 0}`).join(' · ')}</div></div>
+      <div class="cov"><b>${u}/${e.cap}</b><span>${left(e.id)} posti rimasti</span></div></div>
+    <div class="bar" aria-hidden="true"><i style="width:${Math.min(100, u/e.cap*100)}%"></i></div>
+    <div class="acts">
+      <button class="btn small" data-a="sel" data-id="${e.id}">Prenotazioni e cucina</button>
+      <button class="btn ghost small" data-a="edit" data-id="${e.id}">Modifica</button>
+      <button class="btn ghost small" data-a="dup" data-id="${e.id}">Duplica</button>
+      ${e.cancelled ? `<button class="btn ghost small" data-a="restore" data-id="${e.id}">Ripristina</button>` : `
+      <button class="btn ghost small" data-a="toggle" data-id="${e.id}">${e.open ? 'Chiudi prenotazioni' : 'Riapri prenotazioni'}</button>
+      <button class="btn danger small" data-a="cancel" data-id="${e.id}">Annulla serata</button>`}
+    </div>
+  </section>`;
+}
+function renderSerate(){
+  const all = sorted(), up = all.filter(e => !past(e)), old = all.filter(past);
+  const sel = E(S.selEv);
+  $('a-serate').innerHTML = `
+    <div class="toolbar"><h2 style="margin:0;color:var(--forest);font-size:22px">Le tue serate</h2><button class="btn" data-a="new">Aggiungi una serata</button></div>
+    ${up.map(evCard).join('') || '<p class="empty">Nessuna serata in programma.</p>'}
+    ${sel ? detail(sel) : ''}
+    ${old.length ? `<details style="margin-top:20px"><summary style="cursor:pointer;font-weight:600;color:var(--grey);min-height:44px">Serate passate (${old.length}), nascoste ai clienti</summary>${old.map(evCard).join('')}</details>` : ''}`;
+}
+function detail(e){
+  const bs = evBk(e.id, true), on = bs.filter(act);
+  const sum = k => on.reduce((a,b)=>a+b[k],0);
+  const rows = bs.map(b => `<tr id="bk-${b.id}" class="${act(b) ? '' : 'cancel'}"><td><b>${esc(b.name)}</b></td><td>${b.n}</td><td>${esc(Z(b.zone).name.replace('Tavolo ',''))}</td><td>${esc(b.phone)}</td><td>${[b.cel && b.cel + ' celiac' + (b.cel>1?'i':'o'), b.veg && b.veg + ' vegetarian' + (b.veg>1?'i':'o'), b.kid && b.kid + ' bambin' + (b.kid>1?'i':'o'), b.allergie && 'Allergie: ' + b.allergie, b.notes].filter(Boolean).map(x => `<span class="nb">${esc(x)}</span>`).join('<br>')}</td><td><span class="src">${b.source === 'telefono' ? 'Telefono' : 'Online'}</span></td><td class="noprint">${act(b) ? `<button class="link" data-a="bedit" data-id="${b.id}">Modifica</button>` : 'Annullata'}</td></tr>`).join('');
+  const notes = on.filter(b => b.allergie || b.notes);
+  return `<section class="det pt" id="det">
+    <div class="det-h"><div><h3>${esc(e.title)} · ${esc(fmt(e.date,{weekday:'long', day:'numeric', month:'long'}))}</h3><span class="note">Ore ${esc(e.time)} · ${on.length} prenotazioni</span></div>
+      <div class="noprint" style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn small" data-a="badd" data-id="${e.id}">Aggiungi prenotazione telefonica</button><button class="btn ghost small" data-a="print">Stampa</button><button class="btn ghost small" data-a="export" data-id="${e.id}">Esporta per Excel</button></div></div>
+    <div class="kpis"><div class="kpi"><b>${sum('n')}</b><span>coperti prenotati</span></div><div class="kpi"><b>${left(e.id)}</b><span>posti rimasti su ${e.cap}</span></div><div class="kpi"><b>${sum('cel')}</b><span>celiaci</span></div><div class="kpi"><b>${sum('veg')}</b><span>vegetariani</span></div><div class="kpi"><b>${sum('kid')}</b><span>bambini</span></div></div>
+    <div class="sub-tabs noprint" role="tablist"><button role="tab" data-a="sub" data-v="prenotazioni" aria-selected="${S.sub==='prenotazioni'}">Lista prenotazioni</button><button role="tab" data-a="sub" data-v="cucina" aria-selected="${S.sub==='cucina'}">Riepilogo per la cucina</button></div>
+    ${S.sub === 'prenotazioni' ? `<p class="ph">Lista prenotazioni</p>${bs.length ? `<div style="margin-top:12px"><table class="stack"><thead><tr><th>Nome</th><th>Persone</th><th>Tavolo</th><th>Telefono</th><th>Esigenze e note</th><th>Arrivata da</th><th class="noprint"></th></tr></thead><tbody>${rows}</tbody></table></div>` : '<p class="empty">Ancora nessuna prenotazione.</p>'}` : `
+    <div class="kitchen"><p class="ph">Riepilogo per la cucina</p>
+      <p class="note">I numeri vengono solo da quello che i clienti hanno indicato nei campi appositi. Le note libere sono riportate così come sono scritte, senza interpretarle.</p>
+      <h4>Celiaci: ${sum('cel')}</h4><ul>${on.filter(b=>b.cel).map(b => `<li>${b.cel} · <button data-a="goto" data-id="${b.id}">${esc(b.name)}</button></li>`).join('') || '<li>Nessuno</li>'}</ul>
+      <h4>Vegetariani: ${sum('veg')}</h4><ul>${on.filter(b=>b.veg).map(b => `<li>${b.veg} · <button data-a="goto" data-id="${b.id}">${esc(b.name)}</button></li>`).join('') || '<li>Nessuno</li>'}</ul>
+      <h4>Bambini: ${sum('kid')}</h4><ul>${on.filter(b=>b.kid).map(b => `<li>${b.kid} · <button data-a="goto" data-id="${b.id}">${esc(b.name)}</button></li>`).join('') || '<li>Nessuno</li>'}</ul>
+      <h4>Allergie e intolleranze</h4><ul>${on.filter(b=>b.allergie).map(b => `<li>${esc(b.allergie)} · <button data-a="goto" data-id="${b.id}">${esc(b.name)}</button></li>`).join('') || '<li>Nessuna segnalata</li>'}</ul>
+      <h4>Altre richieste</h4><ul>${on.filter(b=>b.notes).map(b => `<li>«${esc(b.notes)}» · <button data-a="goto" data-id="${b.id}">${esc(b.name)}</button></li>`).join('') || '<li>Nessuna</li>'}</ul>
+    </div>`}
+  </section>`;
+}
+
+function evForm(e, title){
+  const zs = S.settings.zones;
+  openDlg(title, e.date ? `${longDate(e)}` : 'Nuova serata', `<form id="evf" class="dlg-b" style="padding:0">
+    <div class="fields">
+      <label class="f wide">Titolo della serata<input type="text" id="e-title" value="${esc(e.title)}" required></label>
+      <label class="f">Data<input type="date" id="e-date" value="${esc(e.date)}" required></label>
+      <label class="f">Ora di inizio<input type="time" id="e-time" value="${esc(e.time)}" required></label>
+      <label class="f">Prezzo a persona (€)<input type="number" id="e-price" min="0" value="${esc(e.price)}" required></label>
+      <label class="f">Posti totali della serata<input type="number" id="e-cap" min="1" value="${esc(e.cap)}" required></label>
+      ${zs.map(z => `<label class="f">Posti: ${esc(z.name.toLowerCase())}<input type="number" min="0" data-z="${z.id}" value="${esc(e.zones[z.id] ?? z.cap)}"></label>`).join('')}
+      <label class="f wide">Menù <small>(una portata per riga, per esempio «Primo: risotto agli asparagi»)</small><textarea id="e-menu" rows="5" required>${esc(e.menu.join('\n'))}</textarea></label>
+    </div>
+    <p class="note" style="margin:0">Il sistema non accetta mai più persone dei posti totali, anche se la somma dei tavoli è più alta.</p>
+    <p class="err" id="e-err" hidden></p>
+    <div class="navb"><button class="btn ghost" type="button" data-close>Annulla</button><button class="btn" type="submit">Salva la serata</button></div>
+  </form>`, ev => {
+    if (ev.type !== 'submit') return;
+    const v = id => $(id).value.trim();
+    const zones = {}; document.querySelectorAll('#evf [data-z]').forEach(i => zones[i.dataset.z] = Math.max(0, +i.value || 0));
+    const cap = Math.max(1, +v('e-cap') || 0);
+    const err = !v('e-title') ? 'Scrivi il titolo.' : !v('e-date') ? 'Scegli la data.' : !v('e-menu') ? 'Scrivi il menù.' :
+      e.id && cap < used(e.id) ? `Ci sono già ${used(e.id)} persone prenotate: i posti totali non possono essere meno di così.` :
+      e.id && zs.some(z => zones[z.id] < used(e.id, z.id)) ? 'In una zona ci sono già più prenotati dei posti che hai scritto.' : '';
+    if (err) { $('e-err').textContent = err; $('e-err').hidden = false; return; }
+    const data = {title:v('e-title'), date:v('e-date'), time:v('e-time') || '19:30', price:+v('e-price') || 0, cap, zones, menu:v('e-menu').split('\n').map(s=>s.trim()).filter(Boolean)};
+    if (e.id) Object.assign(E(e.id), data); else { const n = {id:S.next++, open:true, cancelled:false, ...data}; S.events.push(n); S.selEv = n.id; }
+    dlg.close(); renderAdmin(); renderList(); toast(e.id ? 'Serata aggiornata' : 'Serata aggiunta: è già visibile ai clienti');
+  });
+}
+
+function bkForm(b, isNew){
+  const e = E(b.ev);
+  openDlg(isNew ? 'Prenotazione telefonica' : 'Modifica prenotazione', `${e.title} · ${longDate(e)}`, `<form id="bkf" class="dlg-b" style="padding:0">
+    <div class="fields">
+      <label class="f wide">Nome e cognome<input type="text" id="k-name" value="${esc(b.name)}"></label>
+      <label class="f">Telefono<input type="tel" id="k-phone" value="${esc(b.phone)}"></label>
+      <label class="f">Email <small>(facoltativa)</small><input type="email" id="k-email" value="${esc(b.email)}"></label>
+      <label class="f">Persone<input type="number" id="k-n" min="1" value="${b.n}"></label>
+      <label class="f">Tavolo<select id="k-zone">${S.settings.zones.map(z => `<option value="${z.id}" ${b.zone===z.id?'selected':''}>${esc(z.name)} (${left(e.id, z.id, b.id)} liberi)</option>`).join('')}</select></label>
+      <label class="f">Celiaci<input type="number" id="k-cel" min="0" value="${b.cel}"></label>
+      <label class="f">Vegetariani<input type="number" id="k-veg" min="0" value="${b.veg}"></label>
+      <label class="f">Bambini<input type="number" id="k-kid" min="0" value="${b.kid}"></label>
+      <label class="f wide">Allergie o intolleranze<input type="text" id="k-allergie" value="${esc(b.allergie)}"></label>
+      <label class="f wide">Altre richieste<textarea id="k-notes">${esc(b.notes)}</textarea></label>
+    </div>
+    <p class="err" id="k-err" hidden></p>
+    <div class="navb"><button class="btn ghost" type="button" data-close>Chiudi senza salvare</button><button class="btn" type="submit">Salva</button></div>
+    ${isNew ? '' : '<button class="link red" type="button" data-kc="1">Annulla questa prenotazione</button>'}
+  </form>`, ev => {
+    if (ev.type === 'click' && ev.target.dataset.kc) { b.status = 'annullata'; dlg.close(); renderAdmin(); renderList(); toast('Prenotazione annullata'); return; }
+    if (ev.type !== 'submit') return;
+    const v = id => $(id).value.trim(), n = Math.max(1, +v('k-n') || 0), zone = v('k-zone'), num = id => Math.max(0, +v(id) || 0);
+    const d = {name:v('k-name'), phone:v('k-phone'), email:v('k-email'), n, zone, cel:num('k-cel'), veg:num('k-veg'), kid:num('k-kid'), allergie:v('k-allergie'), notes:v('k-notes')};
+    const err = !d.name ? 'Scrivi il nome.' : n > left(e.id, zone, b.id) ? `In questa zona restano solo ${left(e.id, zone, b.id)} posti.` : Math.max(d.cel, d.veg, d.kid) > n ? 'Celiaci, vegetariani e bambini non possono essere più delle persone.' : '';
+    if (err) { $('k-err').textContent = err; $('k-err').hidden = false; return; }
+    if (isNew) S.bookings.push({id:S.next++, code:code(), ev:e.id, source:'telefono', status:'attiva', ...d}); else Object.assign(b, d);
+    dlg.close(); renderAdmin(); renderList(); toast(isNew ? 'Prenotazione aggiunta' : 'Prenotazione aggiornata');
+  });
+}
+
+function confirmCancelEv(e){
+  const n = evBk(e.id).length;
+  openDlg('Annullare la serata?', `${e.title} · ${longDate(e)}`, `<p style="margin:0">La serata sparisce dalla pagina dei clienti. ${n ? `Ci sono ${n} prenotazioni: nella versione vera ricevono un'email di avviso.` : ''}</p><div class="navb"><button class="btn ghost" type="button" data-close>No, tienila</button><button class="btn danger" type="button" data-y="1">Sì, annulla la serata</button></div>`, ev => {
+    if (ev.type === 'click' && ev.target.dataset.y) { e.cancelled = true; dlg.close(); renderAdmin(); renderList(); toast('Serata annullata'); }
+  });
+}
+
+function doPrint(){
+  document.body.classList.add('pp');
+  try { window.print(); } catch {}
+  setTimeout(() => document.body.classList.remove('pp'), 500);
+  toast('Se la finestra di stampa non si apre, è un limite di questa anteprima: nella versione vera funziona');
+}
+async function doExport(e){
+  const rows = [['Nome','Persone','Tavolo','Telefono','Email','Celiaci','Vegetariani','Bambini','Allergie','Richieste','Arrivata da']]
+    .concat(evBk(e.id).map(b => [b.name, b.n, Z(b.zone).name, b.phone, b.email, b.cel, b.veg, b.kid, b.allergie, b.notes, b.source]));
+  const txt = rows.map(r => r.map(c => String(c).replace(/\t|\n/g,' ')).join('\t')).join('\n');
+  try { await navigator.clipboard.writeText(txt); toast('Lista copiata: incollala in Excel o in un foglio Google'); } catch { toast('Copia non riuscita in questa anteprima. Nella versione vera si scarica un file Excel.'); }
+}
+
+$('a-serate').addEventListener('click', e => {
+  const t = e.target.closest('[data-a]'); if (!t) return;
+  const a = t.dataset.a, id = +t.dataset.id, ev = E(id);
+  if (a === 'sel') { S.selEv = id; renderSerate(); $('det')?.scrollIntoView({behavior:'smooth'}); }
+  if (a === 'sub') { S.sub = t.dataset.v; renderSerate(); }
+  if (a === 'new') { const d = new Date(); d.setDate(d.getDate() + 30); evForm({title:'', date:'', time:'19:30', price:35, cap:S.settings.cap, zones:Object.fromEntries(S.settings.zones.map(z => [z.id, z.cap])), menu:['Antipasto: ','Primo: ','Secondo: ','Dolce: ']}, 'Nuova serata'); }
+  if (a === 'edit') evForm(ev, 'Modifica serata');
+  if (a === 'dup') { const d = new Date(ev.date + 'T12:00'); d.setDate(d.getDate() + 7); evForm({...ev, id:null, date:isoDay(d), zones:{...ev.zones}, menu:[...ev.menu]}, 'Duplica serata'); }
+  if (a === 'toggle') { ev.open = !ev.open; renderAdmin(); renderList(); toast(ev.open ? 'Prenotazioni riaperte' : 'Prenotazioni chiuse: i clienti vedono «Prenotazioni chiuse»'); }
+  if (a === 'cancel') confirmCancelEv(ev);
+  if (a === 'restore') { ev.cancelled = false; renderAdmin(); renderList(); toast('Serata ripristinata'); }
+  if (a === 'badd') bkForm({ev:id, name:'', phone:'', email:'', n:2, zone:S.settings.zones[0].id, cel:0, veg:0, kid:0, allergie:'', notes:''}, true);
+  if (a === 'bedit') bkForm(S.bookings.find(b => b.id === id), false);
+  if (a === 'print') doPrint();
+  if (a === 'export') doExport(ev);
+  if (a === 'goto') { S.sub = 'prenotazioni'; renderSerate(); const r = $('bk-' + id); if (r) { r.classList.add('flash'); r.scrollIntoView({block:'center'}); setTimeout(() => r.classList.remove('flash'), 2000); } }
+});
+
+function renderCerca(){
+  const t = q.trim().toLowerCase();
+  const res = t ? S.bookings.filter(b => b.name.toLowerCase().includes(t)) : [];
+  $('a-cerca').innerHTML = `<div class="toolbar"><label class="f grow">Cerca per nome<input type="search" id="q" value="${esc(q)}" placeholder="Es. Rossi"></label></div>
+    ${t ? (res.length ? `<div class="det"><table class="stack"><thead><tr><th>Nome</th><th>Serata</th><th>Persone</th><th>Telefono</th><th>Stato</th><th></th></tr></thead><tbody>${res.map(b => { const e = E(b.ev); return `<tr class="${act(b)?'':'cancel'}"><td><b>${esc(b.name)}</b></td><td>${esc(fmt(e.date,{day:'numeric', month:'short'}))} · ${esc(e.title)}</td><td>${b.n}</td><td>${esc(b.phone)}</td><td>${act(b) ? 'Attiva' : 'Annullata'}</td><td>${act(b) ? `<button class="link" data-a="bedit" data-id="${b.id}">Modifica</button>` : ''}</td></tr>`; }).join('')}</tbody></table></div>` : '<p class="empty">Nessuna prenotazione con questo nome.</p>') : '<p class="note">Scrivi almeno una lettera del nome o del cognome.</p>'}`;
+  const i = $('q'); i.focus(); i.setSelectionRange(i.value.length, i.value.length);
+}
+$('a-cerca').addEventListener('input', e => { if (e.target.id === 'q') { q = e.target.value; renderCerca(); } });
+$('a-cerca').addEventListener('click', e => { const t = e.target.closest('[data-a=bedit]'); if (t) bkForm(S.bookings.find(b => b.id === +t.dataset.id), false); });
+
+function renderSet(){
+  const s = S.settings;
+  $('a-impostazioni').innerHTML = `
+  <form class="set" id="sf">
+    <h3>Posti e tavoli</h3>
+    <p class="note" style="margin:0">Valori proposti per le nuove serate. Ogni serata si può poi cambiare da «Modifica».</p>
+    <label class="f" style="max-width:260px">Posti totali per serata<input type="number" id="s-cap" min="1" value="${s.cap}"></label>
+    ${s.zones.map((z,i) => `<div class="zrow"><label class="f">Tipo di tavolo<input type="text" data-zn="${i}" value="${esc(z.name)}"></label><label class="f">Descrizione<input type="text" data-zd="${i}" value="${esc(z.desc)}"></label><label class="f">Posti<input type="number" min="0" data-zc="${i}" value="${z.cap}"></label><button class="link red" type="button" data-zr="${i}" ${s.zones.length < 2 ? 'disabled' : ''}>Togli</button></div>`).join('')}
+    <div><button class="btn ghost small" type="button" data-zadd="1">Aggiungi un tipo di tavolo</button></div>
+    <h3>Modifiche dei clienti</h3>
+    <label class="f" style="max-width:420px">I clienti possono modificare o annullare online fino a
+      <select id="s-dl">${[[0,'l\'inizio della serata'],[12,'12 ore prima'],[24,'24 ore prima'],[48,'2 giorni prima'],[72,'3 giorni prima']].map(([v,l]) => `<option value="${v}" ${s.deadline==v?'selected':''}>${l}</option>`).join('')}</select></label>
+    <h3>Avvisi via email</h3>
+    <div class="opts">${[['ogni','Un\'email per ogni prenotazione, modifica o annullamento'],['giornaliero','Un solo riepilogo al giorno, alle 18, con le novità'],['nessuna','Nessuna email: guardo io l\'area riservata']].map(([v,l]) => `<label class="opt"><input type="radio" name="s-nt" value="${v}" ${s.notify.mode===v?'checked':''}><span>${l}</span></label>`).join('')}</div>
+    <label class="check"><input type="checkbox" id="s-full" ${s.notify.full?'checked':''}> Avvisami sempre quando una serata sta per riempirsi o è al completo</label>
+    <label class="f" style="max-width:420px">Indirizzo a cui mandare gli avvisi<input type="email" id="s-mail" value="${esc(s.notify.email)}"></label>
+    <p class="sim" style="margin:0">Nella demo gli avvisi non vengono inviati.</p>
+    <div><button class="btn" type="submit">Salva le impostazioni</button></div>
+  </form>`;
+}
+$('a-impostazioni').addEventListener('click', e => {
+  const s = S.settings, t = e.target;
+  const sync = () => document.querySelectorAll('#sf [data-zn]').forEach(i => { const k = +i.dataset.zn; s.zones[k].name = i.value; s.zones[k].desc = document.querySelector(`[data-zd="${k}"]`).value; s.zones[k].cap = +document.querySelector(`[data-zc="${k}"]`).value || 0; });
+  if (t.dataset.zadd) { sync(); const id = 'zona' + S.next++; s.zones.push({id, name:'Nuovo tipo di tavolo', desc:'', cap:0}); S.events.forEach(e => e.zones[id] = 0); renderSet(); }
+  if (t.dataset.zr) { const z = s.zones[+t.dataset.zr]; if (S.bookings.some(b => act(b) && b.zone === z.id && !past(E(b.ev)))) { toast('Ci sono prenotazioni su questo tipo di tavolo: spostale prima di toglierlo'); return; } sync(); s.zones.splice(+t.dataset.zr, 1); renderSet(); }
+});
+$('a-impostazioni').addEventListener('submit', e => {
+  e.preventDefault(); const s = S.settings;
+  document.querySelectorAll('#sf [data-zn]').forEach(i => { const k = +i.dataset.zn; s.zones[k].name = i.value.trim() || s.zones[k].name; s.zones[k].desc = document.querySelector(`[data-zd="${k}"]`).value.trim(); s.zones[k].cap = Math.max(0, +document.querySelector(`[data-zc="${k}"]`).value || 0); });
+  s.cap = Math.max(1, +$('s-cap').value || 80); s.deadline = +$('s-dl').value;
+  s.notify = {mode:document.querySelector('[name=s-nt]:checked')?.value || 'giornaliero', full:$('s-full').checked, email:$('s-mail').value.trim()};
+  renderList(); toast('Impostazioni salvate');
+});
+
+/* ---------- navigazione ---------- */
+function route(){
+  const h = location.hash, adm = h === '#area-riservata', man = h.startsWith('#gestisci-');
+  $('v-pub').hidden = adm || man; $('v-man').hidden = !man; $('v-adm').hidden = !adm;
+  $('hdr-book').hidden = adm;
+  for (const [id, on] of [['t-pub', !adm && !man], ['t-man', man], ['t-adm', adm]]) on ? $(id).setAttribute('aria-current','page') : $(id).removeAttribute('aria-current');
+  if (man) { renderManage(h.slice(10)); scrollTo(0,0); }
+  else if (adm) { renderAdmin(); scrollTo(0,0); }
+  else renderList();
+}
+$('hdr-book').addEventListener('click', e => { if (!$('v-pub').hidden) return; e.preventDefault(); location.hash = '#prenota'; setTimeout(() => $('serate').scrollIntoView(), 30); });
+addEventListener('hashchange', route);
+const boot = d => { S = d && d.settings ? d : seed(); route(); };
+hot?.ready ? hot.ready(boot) : boot(hot?.data);
+}
+</script>
+</body>
+</html>
